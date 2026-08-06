@@ -1,0 +1,31 @@
+<div [formGroup]="group()">
+  <mat-checkbox formControlName="nega">Nega cirurgias prévias ou internações recentes</mat-checkbox>
+
+  @if (!group().controls.nega.value) {
+    <div class="repeat-list" formArrayName="itens">
+      @for (linha of itens.controls; track linha; let i = $index) {
+        <div class="repeat-row three" [formGroupName]="i">
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo</mat-label>
+            <input matInput formControlName="tipo" placeholder="Cirurgia / Internação" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Descrição</mat-label>
+            <input matInput formControlName="descricao" placeholder="Motivo / procedimento" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Data (mês/ano)</mat-label>
+            <input matInput formControlName="data" placeholder="MM/AAAA" />
+          </mat-form-field>
+          <button mat-icon-button type="button" matTooltip="Remover" (click)="remover(i)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+    <button mat-stroked-button type="button" (click)="adicionar()">
+      <mat-icon>add</mat-icon>
+      Adicionar registro
+    </button>
+  }
+</div>

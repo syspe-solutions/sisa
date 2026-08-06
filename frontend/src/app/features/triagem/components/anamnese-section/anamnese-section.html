@@ -1,0 +1,31 @@
+<div class="grid cols-2" [formGroup]="group()">
+  <mat-form-field appearance="outline" class="span-2">
+    <mat-label>Queixa Principal</mat-label>
+    <input matInput formControlName="queixa" placeholder="Ex.: dor no peito, falta de ar, febre..." />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="span-2">
+    <mat-label>História da Doença Atual</mat-label>
+    <textarea
+      matInput
+      rows="3"
+      formControlName="historia"
+      placeholder="Evolução do quadro, fatores associados, antecedentes relevantes ao episódio..."
+    ></textarea>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Tempo de início dos sintomas</mat-label>
+    <input matInput type="number" min="0" formControlName="tempoValor" placeholder="0" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Unidade</mat-label>
+    <mat-select formControlName="tempoUnidade">
+      <mat-option value="minutos">minutos</mat-option>
+      <mat-option value="horas">horas</mat-option>
+      <mat-option value="dias">dias</mat-option>
+      <mat-option value="semanas">semanas</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>

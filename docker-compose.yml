@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sisa-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-sisa}
+      POSTGRES_USER: ${DB_USER:-sisa}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sisa}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - sisa-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-sisa} -d ${DB_NAME:-sisa}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: sisa-backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-sisa}
+      DB_USER: ${DB_USER:-sisa}
+      DB_PASSWORD: ${DB_PASSWORD:-sisa}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: sisa-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      - backend
+
+volumes:
+  sisa-db-data:

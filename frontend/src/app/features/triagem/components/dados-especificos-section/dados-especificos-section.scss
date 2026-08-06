@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.group-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface-variant);
+  margin-bottom: 10px;
+}
+
+.inline-radio {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.queixas-block {
+  margin-top: 20px;
+}
+
+.outras-field {
+  margin-top: 12px;
+  max-width: 420px;
+}
+
+.conditional-off {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 4px;
+  flex-wrap: wrap;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+    flex-shrink: 0;
+  }
+
+  span {
+    flex: 1;
+    min-width: 220px;
+  }
+}

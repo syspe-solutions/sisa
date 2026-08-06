@@ -1,0 +1,132 @@
+<mat-toolbar class="masthead">
+  <div class="masthead-text">
+    <span class="eyebrow">Pronto Atendimento &middot; Enfermagem</span>
+    <h1>Ficha de Triagem — Protocolo de Manchester</h1>
+  </div>
+</mat-toolbar>
+
+<div class="app-shell">
+  <app-triagem-nav
+    [secaoAtiva]="secaoAtiva()"
+    [secaoTocada]="secaoTocada()"
+    [progresso]="progresso()"
+  />
+
+  <main class="form-column">
+    <mat-card appearance="outlined" class="section-card" id="sec-id">
+      <mat-card-header>
+        <mat-card-title>Identificação Rápida</mat-card-title>
+        <mat-card-subtitle>
+          Usada para localizar a ficha e habilitar campos específicos (ex.: idade fértil).
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-identificacao-section [group]="form.controls.identificacao" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-1">
+      <mat-card-header>
+        <span class="idx">01</span>
+        <mat-card-title>Anamnese</mat-card-title>
+        <mat-card-subtitle>Queixa relatada pelo paciente e histórico do quadro atual.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-anamnese-section [group]="form.controls.anamnese" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-2">
+      <mat-card-header>
+        <span class="idx">02</span>
+        <mat-card-title>Sinais Vitais</mat-card-title>
+        <mat-card-subtitle>
+          Valores alterados são sinalizados automaticamente com base em referências de adulto.
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-sinais-vitais-section [group]="form.controls.vitais" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-3">
+      <mat-card-header>
+        <span class="idx">03</span>
+        <mat-card-title>Comorbidades e Doenças Crônicas</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <app-comorbidades-section [group]="form.controls.comorbidades" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-4">
+      <mat-card-header>
+        <span class="idx">04</span>
+        <mat-card-title>Alergias Conhecidas</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <app-alergias-section [group]="form.controls.alergias" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-5">
+      <mat-card-header>
+        <span class="idx">05</span>
+        <mat-card-title>Uso de Medicamentos de Uso Contínuo</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <app-medicamentos-section [group]="form.controls.medicamentos" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-6">
+      <mat-card-header>
+        <span class="idx">06</span>
+        <mat-card-title>Cirurgias Prévias e Internações Recentes</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <app-cirurgias-section [group]="form.controls.cirurgias" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-7">
+      <mat-card-header>
+        <span class="idx">07</span>
+        <mat-card-title>Dados Específicos — Mulher em Idade Fértil / Gestante</mat-card-title>
+        <mat-card-subtitle>
+          Seção habilitada automaticamente quando sexo = feminino e idade entre 10 e 55 anos.
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-dados-especificos-section [group]="form.controls.especifico" [mostrar]="mostrarSecao7()" />
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="section-card" id="sec-8">
+      <mat-card-header>
+        <span class="idx">08</span>
+        <mat-card-title>Discriminadores e Protocolo de Manchester</mat-card-title>
+        <mat-card-subtitle>
+          Selecione o fluxograma correspondente à queixa e marque os discriminadores de risco positivos.
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <app-classificacao-section
+          [group]="form.controls.manchester"
+          [corSugerida]="corSugerida()"
+          [corFinal]="corFinal()"
+          [assinado]="assinado()"
+          [horarioRegistrado]="horarioRegistrado()"
+          [codigoAssinatura]="codigoAssinatura()"
+          [erroAssinatura]="erroAssinatura()"
+          (selecionarCor)="selecionarClassificacaoFinal($event)"
+          (registrarHorario)="registrarHorario()"
+          (assinar)="assinarDigitalmente()"
+          (reabrir)="reabrirRegistro()"
+        />
+      </mat-card-content>
+    </mat-card>
+
+    <footer class="foot-note">Ficha de apoio à triagem clínica — dados mantidos apenas nesta sessão do navegador.</footer>
+  </main>
+</div>
