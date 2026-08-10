@@ -11,6 +11,11 @@
 npm-debug.log
 yarn-error.log
 
+# Environment
+# .env is local config; src/environments/environment.ts is a committed default,
+# regenerated from .env by scripts/generate-env.mjs (see package.json pre* hooks).
+.env
+
 # IDEs and editors
 .idea/
 .project
