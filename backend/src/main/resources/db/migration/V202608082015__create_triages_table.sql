@@ -6,9 +6,9 @@ CREATE TABLE triages (
     sex                         VARCHAR(255),
     arrived_at                  TIMESTAMP(6),
     chief_complaint             VARCHAR(255),
-    triage_color                VARCHAR(255) CHECK (triage_color IN ('RED', 'ORANGE', 'YELLOW', 'GREEN', 'BLUE')),
+    risk_color                   VARCHAR(255) CHECK (risk_color IN ('RED', 'ORANGE', 'YELLOW', 'GREEN', 'BLUE')),
     flowchart                   VARCHAR(255),
-    professional_name           VARCHAR(255),
-    professional_license_number VARCHAR(255),
+    practitioner_name           VARCHAR(255),
+    practitioner_license_number VARCHAR(255),
     classified_at               TIMESTAMP(6)
 );
