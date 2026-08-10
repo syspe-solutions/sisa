@@ -13,9 +13,9 @@ public record TriageResponse(
         String sex,
         LocalDateTime arrivedAt,
         String chiefComplaint,
-        TriageColor triageColor,
+        TriageColor riskColor,
         String flowchart,
-        String professionalName,
-        String professionalLicenseNumber,
+        String practitionerName,
+        String practitionerLicenseNumber,
         LocalDateTime classifiedAt) {
 }

@@ -17,16 +17,16 @@ public class Triage {
     private final String sex;
     private final LocalDateTime arrivedAt;
     private final String chiefComplaint;
-    private final TriageColor triageColor;
+    private final TriageColor riskColor;
     private final String flowchart;
-    private final String professionalName;
-    private final String professionalLicenseNumber;
+    private final String practitionerName;
+    private final String practitionerLicenseNumber;
     private final LocalDateTime classifiedAt;
 
     @Builder(access = AccessLevel.PRIVATE)
     private Triage(UUID id, String patientName, String visitNumber, Integer age, String sex,
-            LocalDateTime arrivedAt, String chiefComplaint, TriageColor triageColor, String flowchart,
-            String professionalName, String professionalLicenseNumber, LocalDateTime classifiedAt) {
+            LocalDateTime arrivedAt, String chiefComplaint, TriageColor riskColor, String flowchart,
+            String practitionerName, String practitionerLicenseNumber, LocalDateTime classifiedAt) {
         this.id = id;
         this.patientName = patientName;
         this.visitNumber = visitNumber;
@@ -34,16 +34,16 @@ public class Triage {
         this.sex = sex;
         this.arrivedAt = arrivedAt;
         this.chiefComplaint = chiefComplaint;
-        this.triageColor = triageColor;
+        this.riskColor = riskColor;
         this.flowchart = flowchart;
-        this.professionalName = professionalName;
-        this.professionalLicenseNumber = professionalLicenseNumber;
+        this.practitionerName = practitionerName;
+        this.practitionerLicenseNumber = practitionerLicenseNumber;
         this.classifiedAt = classifiedAt;
     }
 
     public static Triage classify(String patientName, String visitNumber, Integer age, String sex,
-            LocalDateTime arrivedAt, String chiefComplaint, TriageColor triageColor, String flowchart,
-            String professionalName, String professionalLicenseNumber) {
+            LocalDateTime arrivedAt, String chiefComplaint, TriageColor riskColor, String flowchart,
+            String practitionerName, String practitionerLicenseNumber) {
         return Triage.builder()
                 .id(UUID.randomUUID())
                 .patientName(patientName)
@@ -52,17 +52,17 @@ public class Triage {
                 .sex(sex)
                 .arrivedAt(arrivedAt)
                 .chiefComplaint(chiefComplaint)
-                .triageColor(triageColor)
+                .riskColor(riskColor)
                 .flowchart(flowchart)
-                .professionalName(professionalName)
-                .professionalLicenseNumber(professionalLicenseNumber)
+                .practitionerName(practitionerName)
+                .practitionerLicenseNumber(practitionerLicenseNumber)
                 .classifiedAt(LocalDateTime.now())
                 .build();
     }
 
-    public static Triage restore(UUID id, String patientName, String visitNumber, Integer age,
-            String sex, LocalDateTime arrivedAt, String chiefComplaint, TriageColor triageColor, String flowchart,
-            String professionalName, String professionalLicenseNumber, LocalDateTime classifiedAt) {
+    public static Triage restore(UUID id, String patientName, String visitNumber, Integer age, String sex,
+            LocalDateTime arrivedAt, String chiefComplaint, TriageColor riskColor, String flowchart,
+            String practitionerName, String practitionerLicenseNumber, LocalDateTime classifiedAt) {
         return Triage.builder()
                 .id(id)
                 .patientName(patientName)
@@ -71,10 +71,10 @@ public class Triage {
                 .sex(sex)
                 .arrivedAt(arrivedAt)
                 .chiefComplaint(chiefComplaint)
-                .triageColor(triageColor)
+                .riskColor(riskColor)
                 .flowchart(flowchart)
-                .professionalName(professionalName)
-                .professionalLicenseNumber(professionalLicenseNumber)
+                .practitionerName(practitionerName)
+                .practitionerLicenseNumber(practitionerLicenseNumber)
                 .classifiedAt(classifiedAt)
                 .build();
     }

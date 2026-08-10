@@ -14,8 +14,8 @@ public record CreateTriageRequest(
         @NotBlank String sex,
         @NotNull LocalDateTime arrivedAt,
         @NotBlank String chiefComplaint,
-        @NotNull TriageColor triageColor,
+        @NotNull TriageColor riskColor,
         @NotBlank String flowchart,
-        @NotBlank String professionalName,
-        @NotBlank String professionalLicenseNumber) {
+        @NotBlank String practitionerName,
+        @NotBlank String practitionerLicenseNumber) {
 }

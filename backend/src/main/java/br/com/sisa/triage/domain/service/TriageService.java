@@ -29,10 +29,10 @@ public class TriageService implements CreateTriageUseCase, FindTriageUseCase, Li
                 command.sex(),
                 command.arrivedAt(),
                 command.chiefComplaint(),
-                command.triageColor(),
+                command.riskColor(),
                 command.flowchart(),
-                command.professionalName(),
-                command.professionalLicenseNumber());
+                command.practitionerName(),
+                command.practitionerLicenseNumber());
         return triageRepository.save(triage);
     }
 

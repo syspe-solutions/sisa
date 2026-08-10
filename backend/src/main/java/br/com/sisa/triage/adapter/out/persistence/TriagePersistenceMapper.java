@@ -16,10 +16,10 @@ final class TriagePersistenceMapper {
                 triage.getSex(),
                 triage.getArrivedAt(),
                 triage.getChiefComplaint(),
-                triage.getTriageColor(),
+                triage.getRiskColor(),
                 triage.getFlowchart(),
-                triage.getProfessionalName(),
-                triage.getProfessionalLicenseNumber(),
+                triage.getPractitionerName(),
+                triage.getPractitionerLicenseNumber(),
                 triage.getClassifiedAt());
     }
 
@@ -32,10 +32,10 @@ final class TriagePersistenceMapper {
                 entity.getSex(),
                 entity.getArrivedAt(),
                 entity.getChiefComplaint(),
-                entity.getTriageColor(),
+                entity.getRiskColor(),
                 entity.getFlowchart(),
-                entity.getProfessionalName(),
-                entity.getProfessionalLicenseNumber(),
+                entity.getPractitionerName(),
+                entity.getPractitionerLicenseNumber(),
                 entity.getClassifiedAt());
     }
 }

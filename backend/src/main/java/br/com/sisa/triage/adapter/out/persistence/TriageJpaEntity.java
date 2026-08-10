@@ -31,10 +31,10 @@ class TriageJpaEntity {
     private String chiefComplaint;
 
     @Enumerated(EnumType.STRING)
-    private TriageColor triageColor;
+    private TriageColor riskColor;
 
     private String flowchart;
-    private String professionalName;
-    private String professionalLicenseNumber;
+    private String practitionerName;
+    private String practitionerLicenseNumber;
     private LocalDateTime classifiedAt;
 }

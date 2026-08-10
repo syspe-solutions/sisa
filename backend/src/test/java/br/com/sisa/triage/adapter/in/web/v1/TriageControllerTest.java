@@ -42,7 +42,7 @@ class TriageControllerTest {
     @Test
     void shouldCreateTriageAndReturn201() throws Exception {
         Triage triage = Triage.classify("Maria Silva", "2026-000123", 34, "F", LocalDateTime.now(),
-                "Severe abdominal pain", TriageColor.ORANGE, "Abdominal Pain", "Nurse John", "123456");
+                "Dor abdominal intensa", TriageColor.ORANGE, "Dor Abdominal", "Enf. João", "123456");
         given(createTriageUseCase.create(any())).willReturn(triage);
 
         mockMvc.perform(post("/api/v1/triages")
@@ -54,16 +54,16 @@ class TriageControllerTest {
                                   "age": 34,
                                   "sex": "F",
                                   "arrivedAt": "2026-08-07T10:00:00",
-                                  "chiefComplaint": "Severe abdominal pain",
-                                  "triageColor": "ORANGE",
-                                  "flowchart": "Abdominal Pain",
-                                  "professionalName": "Nurse John",
-                                  "professionalLicenseNumber": "123456"
+                                  "chiefComplaint": "Dor abdominal intensa",
+                                  "riskColor": "ORANGE",
+                                  "flowchart": "Dor Abdominal",
+                                  "practitionerName": "Enf. João",
+                                  "practitionerLicenseNumber": "123456"
                                 }
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.patientName").value("Maria Silva"))
-                .andExpect(jsonPath("$.triageColor").value("ORANGE"));
+                .andExpect(jsonPath("$.riskColor").value("ORANGE"));
     }
 
     @Test

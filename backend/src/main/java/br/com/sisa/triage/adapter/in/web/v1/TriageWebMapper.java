@@ -18,10 +18,10 @@ final class TriageWebMapper {
                 request.sex(),
                 request.arrivedAt(),
                 request.chiefComplaint(),
-                request.triageColor(),
+                request.riskColor(),
                 request.flowchart(),
-                request.professionalName(),
-                request.professionalLicenseNumber());
+                request.practitionerName(),
+                request.practitionerLicenseNumber());
     }
 
     static TriageResponse toResponse(Triage triage) {
@@ -33,10 +33,10 @@ final class TriageWebMapper {
                 triage.getSex(),
                 triage.getArrivedAt(),
                 triage.getChiefComplaint(),
-                triage.getTriageColor(),
+                triage.getRiskColor(),
                 triage.getFlowchart(),
-                triage.getProfessionalName(),
-                triage.getProfessionalLicenseNumber(),
+                triage.getPractitionerName(),
+                triage.getPractitionerLicenseNumber(),
                 triage.getClassifiedAt());
     }
 }

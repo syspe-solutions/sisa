@@ -30,7 +30,7 @@ class TriageServiceTest {
 
         @Override
         public Optional<Triage> findById(UUID id) {
-            return savedTriages.stream().filter(t -> t.getId().equals(id)).findFirst();
+            return savedTriages.stream().filter(triage -> triage.getId().equals(id)).findFirst();
         }
 
         @Override
@@ -45,7 +45,7 @@ class TriageServiceTest {
     void shouldCreateAndRetrieveATriage() {
         CreateTriageCommand command = new CreateTriageCommand(
                 "Maria Silva", "2026-000123", 34, "F", LocalDateTime.now(),
-                "Severe abdominal pain", TriageColor.ORANGE, "Abdominal Pain", "Nurse John", "123456");
+                "Dor abdominal intensa", TriageColor.ORANGE, "Dor Abdominal", "Enf. João", "123456");
 
         Triage created = triageService.create(command);
 
