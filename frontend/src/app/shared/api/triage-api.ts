@@ -8,7 +8,7 @@ import { CreateTriageRequest, TriageResponse } from './triage-api.types';
 @Injectable({ providedIn: 'root' })
 export class TriageApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/triagens`;
+  private readonly baseUrl = `${environment.apiUrl}/triages`;
 
   create(request: CreateTriageRequest): Observable<TriageResponse> {
     return this.http.post<TriageResponse>(this.baseUrl, request);

@@ -1,25 +1,25 @@
-// Mirrors br.com.sisa.triagem.adapter.in.web.v1 DTOs on the backend.
+// Mirrors br.com.sisa.triage.adapter.in.web.v1 DTOs on the backend.
 
-export type CorApi = 'VERMELHO' | 'LARANJA' | 'AMARELO' | 'VERDE' | 'AZUL';
+export type RiskColorApi = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN' | 'BLUE';
 
 export interface CreateTriageRequest {
-  pacienteNome: string;
-  numeroAtendimento: string;
-  idade: number;
-  sexo: string;
+  patientName: string;
+  visitNumber: string;
+  age: number;
+  sex: string;
   /** ISO-8601 local date-time, e.g. "2026-08-09T14:30:00". */
-  chegadaEm: string;
-  queixaPrincipal: string;
-  classificacaoCor: CorApi;
-  fluxograma: string;
-  profissionalNome: string;
-  profissionalCoren: string;
+  arrivedAt: string;
+  chiefComplaint: string;
+  riskColor: RiskColorApi;
+  flowchart: string;
+  practitionerName: string;
+  practitionerLicenseNumber: string;
 }
 
 export interface TriageResponse extends CreateTriageRequest {
   id: string;
   /** ISO-8601 local date-time. */
-  classificadaEm: string;
+  classifiedAt: string;
 }
 
 export interface ApiErrorResponse {

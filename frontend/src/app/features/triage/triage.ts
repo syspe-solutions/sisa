@@ -13,7 +13,7 @@ import { NonNullableFormBuilder } from '@angular/forms';
 import { map } from 'rxjs';
 
 import { TriageApi } from '../../shared/api/triage-api';
-import { ApiErrorResponse, CorApi, CreateTriageRequest } from '../../shared/api/triage-api.types';
+import { ApiErrorResponse, CreateTriageRequest, RiskColorApi } from '../../shared/api/triage-api.types';
 import { SectionCard } from '../../shared/ui/section-card/section-card';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { AllergiesSection } from './components/allergies-section/allergies-section';
@@ -27,6 +27,14 @@ import { MedicationsSection } from './components/medications-section/medications
 import { VitalSignsSection } from './components/vital-signs-section/vital-signs-section';
 import { TriageNav } from './components/triage-nav/triage-nav';
 import { COLOR_ORDER, Cor, SectionId, createTriageForm } from './triage-form';
+
+const RISK_COLOR_BY_COR: Record<Cor, RiskColorApi> = {
+  vermelho: 'RED',
+  laranja: 'ORANGE',
+  amarelo: 'YELLOW',
+  verde: 'GREEN',
+  azul: 'BLUE',
+};
 
 @Component({
   selector: 'app-triage',
@@ -287,16 +295,16 @@ export class Triage {
     const v = this.form.getRawValue();
     const today = new Date().toISOString().slice(0, 10);
     return {
-      pacienteNome: v.identification.name,
-      numeroAtendimento: v.identification.visitNumber,
-      idade: v.identification.age ?? 0,
-      sexo: v.identification.sex,
-      chegadaEm: `${today}T${v.identification.arrivalTime}:00`,
-      queixaPrincipal: v.anamnesis.complaint,
-      classificacaoCor: color.toUpperCase() as CorApi,
-      fluxograma: v.manchester.flowchart,
-      profissionalNome: name,
-      profissionalCoren: coren,
+      patientName: v.identification.name,
+      visitNumber: v.identification.visitNumber,
+      age: v.identification.age ?? 0,
+      sex: v.identification.sex,
+      arrivedAt: `${today}T${v.identification.arrivalTime}:00`,
+      chiefComplaint: v.anamnesis.complaint,
+      riskColor: RISK_COLOR_BY_COR[color],
+      flowchart: v.manchester.flowchart,
+      practitionerName: name,
+      practitionerLicenseNumber: coren,
     };
   }
 
