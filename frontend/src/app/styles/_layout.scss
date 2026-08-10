@@ -1,0 +1,89 @@
+// Shared layout utilities reused across every triagem section component.
+.grid {
+  display: grid;
+  gap: 14px;
+
+  &.cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  &.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  &.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media (max-width: 720px) {
+    &.cols-2,
+    &.cols-3,
+    &.cols-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 540px) {
+    &.cols-2,
+    &.cols-3,
+    &.cols-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 14px;
+
+  @media (max-width: 720px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.repeat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.repeat-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 10px;
+  // "end" lines the trailing remove button up with the input row, below
+  // each app-field's own label.
+  align-items: end;
+
+  &.three {
+    grid-template-columns: 0.9fr 1.6fr 0.7fr auto;
+  }
+
+  @media (max-width: 720px) {
+    &,
+    &.three {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// A bordered "card" panel — the base for every section on the triagem screen.
+.card {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 16px;
+  padding: 24px;
+  background: var(--color-surface);
+  box-sizing: border-box;
+
+  @media (max-width: 480px) {
+    padding: 16px 12px;
+  }
+}

@@ -1,0 +1,8 @@
+@if (toast.message(); as text) {
+  <div class="toast" role="status">
+    <span>{{ text }}</span>
+    <button type="button" class="btn-icon" (click)="toast.dismiss()" aria-label="Fechar">
+      ×
+    </button>
+  </div>
+}

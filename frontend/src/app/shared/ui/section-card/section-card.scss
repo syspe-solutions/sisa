@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  scroll-margin-top: 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.idx {
+  font-family: var(--font-mono);
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+h2 {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  margin: 0;
+}
+
+.subtitle {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--color-text-faint);
+  margin: 4px 0 0;
+}

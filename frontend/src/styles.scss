@@ -1,51 +1,20 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
-@use '@angular/material' as mat;
+// Global stylesheet — design tokens + base element styling + shared layout
+// utilities. No component library involved: see src/app/styles/*.
+@use 'app/styles/tokens';
+@use 'app/styles/controls';
+@use 'app/styles/layout';
 
 html {
   height: 100%;
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    )
-  );
-
-  // Pin the surface token to pure white, per the product's design direction.
-  --mat-sys-surface: #ffffff;
 }
 
 body {
   color-scheme: light;
-
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: 400 14px/1.5 'Public Sans', sans-serif;
   margin: 0;
   height: 100%;
-
-  // Literal Protocolo de Manchester risk colors — clinical semantics, not the app accent.
-  --red: #c8362f;
-  --red-soft: #fbe7e5;
-  --orange: #d9761f;
-  --orange-soft: #fbebd8;
-  --yellow: #b98a12;
-  --yellow-soft: #faf1d4;
-  --green: #3f8a4d;
-  --green-soft: #e4f2e6;
-  --blue: #3572a5;
-  --blue-soft: #e4eef6;
-
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono',
-    monospace;
 }
 
 * {
@@ -55,79 +24,4 @@ body {
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-}
-
-// Shared layout utilities reused across every triagem section component.
-.grid {
-  display: grid;
-  gap: 14px;
-
-  &.cols-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  &.cols-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  &.cols-4 {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  @media (max-width: 720px) {
-    &.cols-2,
-    &.cols-3,
-    &.cols-4 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 540px) {
-    &.cols-2,
-    &.cols-3,
-    &.cols-4 {
-      grid-template-columns: 1fr;
-    }
-  }
-}
-
-.span-2 {
-  grid-column: span 2;
-}
-
-.check-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px 14px;
-
-  @media (max-width: 720px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.repeat-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 4px;
-}
-
-.repeat-row {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr auto;
-  gap: 10px;
-  align-items: start;
-
-  &.three {
-    grid-template-columns: 0.9fr 1.6fr 0.7fr auto;
-  }
-
-  @media (max-width: 720px) {
-    &,
-    &.three {
-      grid-template-columns: 1fr;
-    }
-  }
 }
