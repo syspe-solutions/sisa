@@ -10,11 +10,11 @@ public record ApiErrorResponse(
         String message,
         List<String> details) {
 
-    public static ApiErrorResponse de(int status, String error, String message) {
+    public static ApiErrorResponse of(int status, String error, String message) {
         return new ApiErrorResponse(LocalDateTime.now(), status, error, message, List.of());
     }
 
-    public static ApiErrorResponse de(int status, String error, String message, List<String> details) {
+    public static ApiErrorResponse of(int status, String error, String message, List<String> details) {
         return new ApiErrorResponse(LocalDateTime.now(), status, error, message, details);
     }
 }

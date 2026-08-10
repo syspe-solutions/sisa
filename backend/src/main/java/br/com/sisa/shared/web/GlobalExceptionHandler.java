@@ -14,18 +14,18 @@ import br.com.sisa.shared.exception.ResourceNotFoundException;
 class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    ResponseEntity<ApiErrorResponse> handleNaoEncontrado(ResourceNotFoundException ex) {
+    ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.de(HttpStatus.NOT_FOUND.value(), "Não encontrado", ex.getMessage()));
+                .body(ApiErrorResponse.of(HttpStatus.NOT_FOUND.value(), "Not found", ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<ApiErrorResponse> handleValidacao(MethodArgumentNotValidException ex) {
+    ResponseEntity<ApiErrorResponse> handleValidationError(MethodArgumentNotValidException ex) {
         List<String> details = ex.getBindingResult().getFieldErrors().stream()
                 .map(fieldError -> fieldError.getField() + ": " + fieldError.getDefaultMessage())
                 .toList();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiErrorResponse.de(HttpStatus.BAD_REQUEST.value(), "Dados inválidos",
-                        "Um ou mais campos são inválidos", details));
+                .body(ApiErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Invalid data",
+                        "One or more fields are invalid", details));
     }
 }
