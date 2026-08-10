@@ -1,0 +1,19 @@
+<div [formGroup]="group()">
+  <label class="check">
+    <input type="checkbox" formControlName="none" />
+    Nega comorbidades ou doenças crônicas
+  </label>
+
+  <div class="check-grid" formArrayName="items">
+    @for (label of labels; track label; let i = $index) {
+      <label class="check">
+        <input type="checkbox" [formControlName]="i" />
+        {{ label }}
+      </label>
+    }
+  </div>
+
+  <app-field label="Outra(s)" class="other-field">
+    <input class="input" formControlName="other" placeholder="Especifique, separando por vírgula" />
+  </app-field>
+</div>

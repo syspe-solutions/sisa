@@ -1,0 +1,59 @@
+<div class="grid cols-3" [formGroup]="group()">
+  <div class="bp-group span-2">
+    <app-field
+      label="Pressão Arterial Sistólica"
+      suffix="mmHg"
+      [warning]="flags().sbp ? 'Fora da referência (90–140 mmHg)' : null"
+    >
+      <input class="input mono" type="number" formControlName="sbp" placeholder="120" />
+    </app-field>
+    <span class="bp-slash">/</span>
+    <app-field
+      label="Diastólica"
+      suffix="mmHg"
+      [warning]="flags().dbp ? 'Fora da referência (60–90 mmHg)' : null"
+    >
+      <input class="input mono" type="number" formControlName="dbp" placeholder="80" />
+    </app-field>
+  </div>
+
+  <app-field
+    label="Freq. Cardíaca"
+    suffix="bpm"
+    [warning]="flags().hr ? 'Fora da referência (60–100 bpm)' : null"
+  >
+    <input class="input mono" type="number" formControlName="hr" placeholder="80" />
+  </app-field>
+
+  <app-field
+    label="Freq. Respiratória"
+    suffix="irpm"
+    [warning]="flags().rr ? 'Fora da referência (12–20 irpm)' : null"
+  >
+    <input class="input mono" type="number" formControlName="rr" placeholder="16" />
+  </app-field>
+
+  <app-field
+    label="Temperatura"
+    suffix="°C"
+    [warning]="flags().temp ? 'Fora da referência (35.5–37.8 °C)' : null"
+  >
+    <input class="input mono" type="number" step="0.1" formControlName="temp" placeholder="36.5" />
+  </app-field>
+
+  <app-field
+    label="Saturação O₂"
+    suffix="%"
+    [warning]="flags().spo2 ? 'Abaixo da referência (≥ 95%)' : null"
+  >
+    <input class="input mono" type="number" formControlName="spo2" placeholder="98" />
+  </app-field>
+
+  <app-field
+    label="Glicemia Capilar"
+    suffix="mg/dL"
+    [warning]="flags().glucose ? 'Fora da referência (70–180 mg/dL)' : null"
+  >
+    <input class="input mono" type="number" formControlName="glucose" placeholder="90" />
+  </app-field>
+</div>

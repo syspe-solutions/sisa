@@ -1,0 +1,21 @@
+<div [formGroup]="group()">
+  @for (riskGroup of groups(); track riskGroup.color; let first = $first) {
+    <details class="disc-group" [attr.data-color]="riskGroup.color" [open]="first">
+      <summary>
+        <span class="summary-label">
+          <span class="swatch" [attr.data-color]="riskGroup.color"></span>
+          {{ riskGroup.label }}
+        </span>
+        <span class="chevron">⌄</span>
+      </summary>
+      <div class="disc-list" [formArrayName]="riskGroup.color">
+        @for (item of riskGroup.items; track item; let i = $index) {
+          <label class="check">
+            <input type="checkbox" [formControlName]="i" />
+            {{ item }}
+          </label>
+        }
+      </div>
+    </details>
+  }
+</div>

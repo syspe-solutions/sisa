@@ -1,0 +1,55 @@
+<div [formGroup]="group()">
+  @if (show()) {
+    <div class="grid cols-3">
+      <app-field label="Data da Última Menstruação (DUM)">
+        <input class="input mono" type="date" formControlName="lmp" />
+      </app-field>
+
+      <div class="field span-2">
+        <span class="group-label">Possibilidade de Gravidez</span>
+        <div class="inline-radio">
+          <label class="radio-option">
+            <input type="radio" name="pregnancy" formControlName="pregnancy" value="Sim" />
+            Sim
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="pregnancy" formControlName="pregnancy" value="Não" />
+            Não
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="pregnancy" formControlName="pregnancy" value="Não sabe" />
+            Não sabe
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="pregnancy" formControlName="pregnancy" value="Confirmada" />
+            Confirmada
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="complaints-block">
+      <span class="group-label">Queixas Associadas</span>
+      <div class="check-grid" formArrayName="complaints">
+        @for (label of complaintsLabels; track label; let i = $index) {
+          <label class="check">
+            <input type="checkbox" [formControlName]="i" />
+            {{ label }}
+          </label>
+        }
+      </div>
+      <app-field label="Outras queixas associadas" class="other-field">
+        <input class="input" formControlName="otherComplaints" />
+      </app-field>
+    </div>
+  } @else {
+    <div class="conditional-off">
+      <app-icon name="info" />
+      <span>Não aplicável ao perfil informado na identificação (sexo/idade).</span>
+      <label class="check">
+        <input type="checkbox" formControlName="forceDisplay" />
+        Exibir mesmo assim
+      </label>
+    </div>
+  }
+</div>

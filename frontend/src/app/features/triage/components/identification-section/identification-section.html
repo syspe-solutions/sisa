@@ -1,0 +1,26 @@
+<div class="grid" [formGroup]="group()">
+  <app-field label="Nome do Paciente" class="span-2">
+    <input class="input" formControlName="name" placeholder="Nome completo" autocomplete="off" />
+  </app-field>
+
+  <app-field label="Nº Atendimento">
+    <input class="input mono" formControlName="visitNumber" placeholder="000000" autocomplete="off" />
+  </app-field>
+
+  <app-field label="Idade" suffix="anos">
+    <input class="input" type="number" formControlName="age" min="0" max="130" placeholder="0" />
+  </app-field>
+
+  <app-field label="Sexo">
+    <select class="select" formControlName="sex">
+      <option value="">Selecione</option>
+      <option value="feminino">Feminino</option>
+      <option value="masculino">Masculino</option>
+      <option value="outro">Outro / Não informado</option>
+    </select>
+  </app-field>
+
+  <app-field label="Hora de Chegada" class="span-2">
+    <input class="input mono" type="time" formControlName="arrivalTime" />
+  </app-field>
+</div>

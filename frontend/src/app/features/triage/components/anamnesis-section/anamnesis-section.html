@@ -1,0 +1,27 @@
+<div class="grid cols-2" [formGroup]="group()">
+  <app-field label="Queixa Principal" class="span-2">
+    <input class="input" formControlName="complaint" placeholder="Ex.: dor no peito, falta de ar, febre..." />
+  </app-field>
+
+  <app-field label="História da Doença Atual" class="span-2">
+    <textarea
+      class="textarea"
+      rows="3"
+      formControlName="history"
+      placeholder="Evolução do quadro, fatores associados, antecedentes relevantes ao episódio..."
+    ></textarea>
+  </app-field>
+
+  <app-field label="Tempo de início dos sintomas">
+    <input class="input" type="number" min="0" formControlName="durationValue" placeholder="0" />
+  </app-field>
+
+  <app-field label="Unidade">
+    <select class="select" formControlName="durationUnit">
+      <option value="minutos">minutos</option>
+      <option value="horas">horas</option>
+      <option value="dias">dias</option>
+      <option value="semanas">semanas</option>
+    </select>
+  </app-field>
+</div>

@@ -1,0 +1,31 @@
+<div [formGroup]="group()">
+  <label class="check">
+    <input type="checkbox" formControlName="denies" />
+    Nega cirurgias prévias ou internações recentes
+  </label>
+
+  @if (!group().controls.denies.value) {
+    <div class="repeat-list" formArrayName="items">
+      @for (row of items.controls; track row; let i = $index) {
+        <div class="repeat-row three" [formGroupName]="i">
+          <app-field label="Tipo">
+            <input class="input" formControlName="type" placeholder="Cirurgia / Internação" />
+          </app-field>
+          <app-field label="Descrição">
+            <input class="input" formControlName="description" placeholder="Motivo / procedimento" />
+          </app-field>
+          <app-field label="Data (mês/ano)">
+            <input class="input" formControlName="date" placeholder="MM/AAAA" />
+          </app-field>
+          <button type="button" class="btn-icon" title="Remover" aria-label="Remover" (click)="remove(i)">
+            <app-icon name="close" />
+          </button>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn btn-outline" (click)="add()">
+      <app-icon name="add" />
+      Adicionar registro
+    </button>
+  }
+</div>

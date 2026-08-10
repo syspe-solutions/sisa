@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { Triagem } from './features/triagem/triagem';
+import { Triage } from './features/triage/triage';
 
-export const routes: Routes = [{ path: '', component: Triagem }];
+export const routes: Routes = [{ path: '', component: Triage }];

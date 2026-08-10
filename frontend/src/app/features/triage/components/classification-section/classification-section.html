@@ -1,0 +1,32 @@
+<div [formGroup]="group()">
+  <app-field label="Fluxograma de Sintomas" class="flowchart-field">
+    <select class="select" formControlName="flowchart">
+      <option value="">Selecione o fluxograma...</option>
+      @for (option of flowchartOptions; track option) {
+        <option [value]="option">{{ option }}</option>
+      }
+    </select>
+  </app-field>
+
+  <app-discriminators-panel
+    [group]="group().controls.discriminators"
+    [groups]="discriminatorGroups"
+  />
+
+  <app-final-classification
+    [group]="group().controls.signature"
+    [colorOrder]="colorOrder"
+    [classificationInfo]="classificationInfo"
+    [suggestedColor]="suggestedColor()"
+    [finalColor]="finalColor()"
+    [signed]="signed()"
+    [saving]="saving()"
+    [registeredTime]="registeredTime()"
+    [signatureCode]="signatureCode()"
+    [signatureError]="signatureError()"
+    (selectColor)="selectColor.emit($event)"
+    (registerTime)="registerTime.emit()"
+    (sign)="sign.emit()"
+    (reopen)="reopen.emit()"
+  />
+</div>

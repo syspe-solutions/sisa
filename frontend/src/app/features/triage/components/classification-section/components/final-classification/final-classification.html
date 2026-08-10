@@ -1,0 +1,91 @@
+<div class="suggestion-bar">
+  <app-icon name="insights" />
+  <span>Sugestão do sistema:</span>
+  <strong>{{
+    suggestedColor() ? classificationInfo()[suggestedColor()!].label.toUpperCase() : 'aguardando dados...'
+  }}</strong>
+  <span class="disclaimer">Apoio à decisão — a classificação final é de responsabilidade do enfermeiro.</span>
+</div>
+
+<span class="group-label">Classificação Final</span>
+<div class="class-toggle-group" role="group" aria-label="Classificação final">
+  @for (color of colorOrder(); track color) {
+    <button
+      type="button"
+      class="toggle-btn"
+      [attr.data-color]="color"
+      [class.active]="finalColor() === color"
+      [class.suggested]="suggestedColor() === color && !finalColor()"
+      [disabled]="signed()"
+      (click)="selectColor.emit(color)"
+    >
+      <span class="dot"></span>
+      <span class="name">{{ classificationInfo()[color].label }}</span>
+    </button>
+  }
+</div>
+
+<div class="stamp-panel" [attr.data-color]="finalColor()" [class.locked]="signed()">
+  <div class="stamp-top">
+    <span class="stamp-dot" [attr.data-color]="finalColor()"></span>
+    @if (finalColor(); as color) {
+      <div>
+        <span class="label">{{ classificationInfo()[color].label }}</span>
+        <span class="sub">{{ classificationInfo()[color].sub }} — meta de {{ classificationInfo()[color].tempoAlvo }}</span>
+      </div>
+    } @else {
+      <div>
+        <span class="label">Sem classificação definida</span>
+        <span class="sub">Selecione a cor final acima para registrar o tempo-alvo de atendimento</span>
+      </div>
+    }
+  </div>
+
+  <div class="sign-grid" [formGroup]="group()">
+    <app-field label="Enfermeiro(a) Responsável">
+      <input class="input" formControlName="name" placeholder="Nome completo" />
+    </app-field>
+    <app-field label="COREN">
+      <input class="input mono" formControlName="coren" placeholder="Nº do registro" />
+    </app-field>
+  </div>
+
+  <div class="stamp-footer">
+    <div class="stamp-footer-left">
+      <button
+        type="button"
+        class="btn btn-outline"
+        [disabled]="!!registeredTime() || signed()"
+        (click)="registerTime.emit()"
+      >
+        <app-icon name="schedule" />
+        Registrar horário da triagem
+      </button>
+      <span class="mono time-display">{{ registeredTime() }}</span>
+    </div>
+    <div class="stamp-footer-right">
+      @if (!signed()) {
+        <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="sign.emit()">
+          <app-icon [name]="saving() ? 'progress_activity' : 'draw'" />
+          {{ saving() ? 'Assinando...' : 'Confirmar e assinar digitalmente' }}
+        </button>
+      } @else {
+        <button type="button" class="btn btn-outline" (click)="reopen.emit()">
+          <app-icon name="lock_open" />
+          Reabrir registro
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (signatureError(); as error) {
+    <p class="error-text">{{ error }}</p>
+  }
+  @if (signatureCode(); as code) {
+    <div class="stamp-code">
+      <span class="line1">Documento assinado eletronicamente pelo(a) enfermeiro(a) responsável.</span><br />
+      {{ registeredTime() }} — Classificação: {{ finalColor() ? classificationInfo()[finalColor()!].label : '' }}<br />
+      Código de verificação: {{ code }}
+    </div>
+  }
+</div>

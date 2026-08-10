@@ -1,0 +1,25 @@
+<div class="progress-wrap">
+  <div class="progress-label"><span>Preenchimento</span><span>{{ progress() }}%</span></div>
+  <div
+    class="progress-track"
+    role="progressbar"
+    [attr.aria-valuenow]="progress()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+  >
+    <div class="progress-fill" [style.width.%]="progress()"></div>
+  </div>
+</div>
+
+<nav class="nav-list">
+  @for (item of navItems; track item.id) {
+    <a
+      [href]="'#' + item.id"
+      [class.active]="activeSection() === item.id"
+      [class.done]="sectionTouched()[item.id]"
+    >
+      <app-icon [name]="item.icon" />
+      <span>{{ item.label }}</span>
+    </a>
+  }
+</nav>
