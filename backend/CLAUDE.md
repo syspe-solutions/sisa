@@ -4,41 +4,46 @@ Guia de contexto para o Claude Code ao trabalhar neste repositório (backend SIS
 
 # SISA Backend
 
-Spring Boot 4 / Java 21 REST API following **hexagonal architecture (ports & adapters)**, exposed as a versioned API.
+Spring Boot 4 / Java 21 REST API following **hexagonal architecture (ports & adapters)**, organized in technical layers rather than per-module packages, exposed as a versioned API.
 
 ## Module layout
 
-Each bounded-context module lives under `br.com.sisa.<module>` with this internal shape:
+The codebase is split by architectural layer under `br.com.sisa`, and each layer is further split by bounded-context module (e.g. `triage`) where it makes sense:
 
 ```
-<module>/
+br.com.sisa/
 ├── domain/
-│   ├── model/        entities and value objects — plain Java, no framework annotations
-│   ├── port/in/       input ports: one interface per use case (e.g. CriarTriagemUseCase)
-│   ├── port/out/      output ports: interfaces the domain needs from the outside (repositories, gateways)
-│   ├── service/        use case implementations (@Service), depend only on ports
-│   └── exception/      domain-specific exceptions
-└── adapter/
-    ├── in/web/v{n}/     REST controllers + request/response DTOs + mapper (driving adapter)
-    └── out/persistence/ JPA entities + Spring Data repositories + persistence adapter (driven adapter)
+│   └── <module>/            entities, value objects, domain-specific exceptions — plain Java, no framework annotations
+├── application/
+│   ├── usecases/<module>/   input ports: one interface per use case (e.g. CreateTriageUseCase) + a commands/ subpackage for command records
+│   ├── ports/out/           output ports: interfaces the application needs from the outside (repositories, gateways)
+│   └── services/            use case implementations (@Service), depend only on ports
+├── adapters/
+│   ├── inbound/
+│   │   ├── controller/      REST controllers (driving adapter)
+│   │   ├── dto/             request/response DTOs
+│   │   └── mappers/         DTO <-> command/domain mappers
+│   └── outbound/<module>/   JPA entities, Spring Data repository, persistence adapter + mapper (driven adapter)
+└── infrastructure/
+    └── config/              cross-cutting Spring configuration (CORS, global exception handling, ...)
 ```
 
-Reference implementation: `triage/` (see `TriageController`, `TriageService`, `TriageRepository`, `TriagePersistenceAdapter`).
+Reference implementation: `triage` (see `TriageController`, `TriageService`, `TriageRepository`, `TriagePersistenceAdapter`).
 
 ### Dependency rules
 
-- `domain/` never imports Spring Web, Spring Data/JPA, or anything under `adapter/`. It only depends on the JDK and, where useful, Lombok.
-- Adapters depend on domain ports; the domain never depends on an adapter.
-- A `service` implements the `port/in` interfaces and depends on `port/out` interfaces — never directly on a JPA repository or an HTTP concern.
-- Persistence classes (`*JpaEntity`, `*JpaRepository`, `*PersistenceAdapter`, `*PersistenceMapper`) are package-private. Only the `port/out` interface they implement is public.
-- Web DTOs and mappers are package-private to their `adapter.in.web.v{n}` package; only the `@RestController` and the DTOs it returns are meant to be used outside.
-- Cross-cutting infrastructure that isn't specific to one module lives in `br.com.sisa.shared` (e.g. `shared.exception.ResourceNotFoundException`, `shared.web.GlobalExceptionHandler`, `shared.web.ApiErrorResponse`).
+- `domain/` never imports Spring Web, Spring Data/JPA, or anything under `application/` or `adapters/`. It only depends on the JDK and, where useful, Lombok.
+- `application/` depends on `domain/`; `adapters/` depend on `application/` ports; nothing points back inward. The domain never depends on an adapter or on infrastructure.
+- A class in `application/services/` implements the `usecases/` interfaces and depends on `ports/out/` interfaces — never directly on a JPA repository or an HTTP concern.
+- Persistence classes in `adapters/outbound/<module>/` (`*JpaEntity`, `*JpaRepository`, `*PersistenceAdapter`, `*PersistenceMapper`) are package-private, all colocated in one package. Only the `application/ports/out/` interface they implement is public.
+- `adapters/inbound/` is split across `controller/`, `dto/` and `mappers/` — different packages that need to call each other — so, unlike the outbound side, DTOs and mapper classes there must be `public`.
+- Generic domain-level exceptions (e.g. `ResourceNotFoundException`) live in `domain/exception/`, since they're a domain concept that the infrastructure layer's exception handler catches — never the other way around.
+- Cross-cutting infrastructure that isn't specific to one module lives in `br.com.sisa.infrastructure` (e.g. `infrastructure.config.WebConfig`, `infrastructure.config.exceptions.GlobalExceptionHandler`, `infrastructure.config.exceptions.ApiErrorResponse`).
 
 ## API versioning
 
 - Routes are prefixed with the version in the URL: `/api/v{n}/...` (e.g. `/api/v1/triagens`).
-- The controller's package mirrors the version (`adapter.in.web.v1`, `adapter.in.web.v2`, ...).
-- A breaking change to a resource's contract gets a new version package instead of mutating the existing one; the old version keeps working until explicitly retired.
+- `adapters/inbound/controller/` is currently flat (not nested by version). If a resource needs a breaking change, introduce a new controller/DTO pair for the new version instead of mutating the existing one; the old version keeps working until explicitly retired.
 
 ## Naming conventions
 
