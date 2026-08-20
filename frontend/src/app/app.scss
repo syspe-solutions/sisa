@@ -1,0 +1,23 @@
+.global-nav {
+  display: flex;
+  gap: 4px;
+  padding: 8px max(20px, calc((100% - 1180px) / 2)) 0;
+  background: var(--color-bg);
+
+  a {
+    padding: 8px 14px;
+    border-radius: 8px 8px 0 0;
+    font: 600 13px 'Public Sans', sans-serif;
+    color: var(--color-text-faint);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-text);
+    }
+
+    &.active {
+      color: var(--color-primary);
+      background: var(--color-surface);
+    }
+  }
+}

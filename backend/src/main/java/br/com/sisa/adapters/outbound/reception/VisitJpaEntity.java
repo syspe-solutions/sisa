@@ -1,0 +1,27 @@
+package br.com.sisa.adapters.outbound.reception;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "visits")
+@Getter
+@NoArgsConstructor
+@AllArgsConstructor
+class VisitJpaEntity {
+
+    @Id
+    private UUID id;
+
+    private UUID patientId;
+    private UUID serviceTypeId;
+    private String callCode;
+    private LocalDateTime arrivedAt;
+}

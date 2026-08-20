@@ -1,0 +1,29 @@
+package br.com.sisa.adapters.outbound.reception;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.stereotype.Component;
+
+import br.com.sisa.application.ports.out.ServiceTypeRepository;
+import br.com.sisa.domain.reception.ServiceType;
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+class ServiceTypePersistenceAdapter implements ServiceTypeRepository {
+
+    private final ServiceTypeJpaRepository serviceTypeJpaRepository;
+
+    @Override
+    public Optional<ServiceType> findByCode(String code) {
+        return serviceTypeJpaRepository.findByCode(code).map(ServiceTypePersistenceMapper::toDomain);
+    }
+
+    @Override
+    public List<ServiceType> findAll() {
+        return serviceTypeJpaRepository.findAll().stream()
+                .map(ServiceTypePersistenceMapper::toDomain)
+                .toList();
+    }
+}
