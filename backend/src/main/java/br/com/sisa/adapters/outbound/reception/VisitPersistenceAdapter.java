@@ -1,0 +1,44 @@
+package br.com.sisa.adapters.outbound.reception;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+
+import br.com.sisa.application.ports.out.VisitRepository;
+import br.com.sisa.domain.reception.Visit;
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+class VisitPersistenceAdapter implements VisitRepository {
+
+    private final VisitJpaRepository visitJpaRepository;
+
+    @Override
+    public Visit save(Visit visit) {
+        VisitJpaEntity entity = VisitPersistenceMapper.toEntity(visit);
+        VisitJpaEntity saved = visitJpaRepository.save(entity);
+        return VisitPersistenceMapper.toDomain(saved);
+    }
+
+    @Override
+    public Optional<Visit> findById(UUID id) {
+        return visitJpaRepository.findById(id).map(VisitPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public List<Visit> findAll() {
+        return visitJpaRepository.findAll().stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public int countByServiceTypeAndDate(UUID serviceTypeId, LocalDate date) {
+        return visitJpaRepository.countByServiceTypeIdAndArrivedAtBetween(
+                serviceTypeId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
+    }
+}

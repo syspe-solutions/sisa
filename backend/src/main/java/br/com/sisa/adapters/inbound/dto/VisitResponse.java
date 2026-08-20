@@ -1,0 +1,12 @@
+package br.com.sisa.adapters.inbound.dto;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public record VisitResponse(
+        UUID id,
+        UUID patientId,
+        UUID serviceTypeId,
+        String callCode,
+        LocalDateTime arrivedAt) {
+}
