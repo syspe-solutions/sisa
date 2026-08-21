@@ -17,5 +17,15 @@ spring:
         format_sql: true
     open-in-view: false
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # SPA sends its Auth0 ID token as the bearer (see Auth0JwtAuthenticationConverter for why:
+          # avoids needing a custom Auth0 API/audience just to get email/name claims onto the token).
+          # aud on an ID token is the SPA's own client id, not a dedicated API identifier.
+          issuer-uri: ${AUTH0_ISSUER_URI:https://dev-hf2xhqolgta6qgf4.us.auth0.com/}
+          audiences: ${AUTH0_AUDIENCE:4aBTaONLri4IUbnQMti1eBthOhSX4Qvv}
+
 server:
   port: ${SERVER_PORT:8080}

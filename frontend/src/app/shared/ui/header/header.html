@@ -1,0 +1,17 @@
+<header class="masthead">
+  <div class="masthead-main">
+    @if (icon(); as name) {
+      <span class="icon-badge">
+        <app-icon [name]="name" />
+      </span>
+    }
+    <div class="masthead-text">
+      <span class="eyebrow">{{ eyebrow() }}</span>
+      <h1>{{ title() }}</h1>
+    </div>
+  </div>
+
+  <div class="masthead-actions">
+    <ng-content />
+  </div>
+</header>
