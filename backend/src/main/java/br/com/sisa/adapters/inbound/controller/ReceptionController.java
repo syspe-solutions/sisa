@@ -18,7 +18,7 @@ import br.com.sisa.adapters.inbound.mappers.ReceptionWebMapper;
 import br.com.sisa.application.usecases.reception.CreateVisitUseCase;
 import br.com.sisa.application.usecases.reception.FindVisitUseCase;
 import br.com.sisa.application.usecases.reception.ListVisitsUseCase;
-import br.com.sisa.domain.reception.Visit;
+import br.com.sisa.application.usecases.reception.VisitDetails;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -33,15 +33,20 @@ public class ReceptionController {
 
     @PostMapping
     public ResponseEntity<VisitResponse> create(@Valid @RequestBody CreateReceptionRequest request) {
-        Visit visit = createVisitUseCase.create(ReceptionWebMapper.toCommand(request));
+        VisitDetails details = createVisitUseCase.create(ReceptionWebMapper.toCommand(request));
         return ResponseEntity
-                .created(URI.create("/api/v1/receptions/" + visit.getId()))
-                .body(ReceptionWebMapper.toResponse(visit));
+                .created(URI.create("/api/v1/receptions/" + details.visit().getId()))
+                .body(ReceptionWebMapper.toResponse(details));
     }
 
     @GetMapping("/{id}")
     public VisitResponse findById(@PathVariable UUID id) {
         return ReceptionWebMapper.toResponse(findVisitUseCase.findById(id));
+    }
+
+    @GetMapping("/by-code/{code}")
+    public VisitResponse findByCode(@PathVariable String code) {
+        return ReceptionWebMapper.toResponse(findVisitUseCase.findByCallCode(code));
     }
 
     @GetMapping

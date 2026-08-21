@@ -1,6 +1,7 @@
 // Mirrors br.com.sisa.adapters.inbound.dto reception/service-type DTOs on the backend.
 
 export interface CreateReceptionRequest {
+  code: string;
   cpf: string;
   patientName: string;
   age: number;
@@ -15,6 +16,9 @@ export interface VisitResponse {
   callCode: string;
   /** ISO-8601 local date-time. */
   arrivedAt: string;
+  patientName: string;
+  age: number;
+  sex: string;
 }
 
 export interface ServiceTypeResponse {

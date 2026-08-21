@@ -12,11 +12,7 @@ public final class TriageWebMapper {
 
     public static CreateTriageCommand toCommand(CreateTriageRequest request) {
         return new CreateTriageCommand(
-                request.patientName(),
-                request.visitNumber(),
-                request.age(),
-                request.sex(),
-                request.arrivedAt(),
+                request.visitId(),
                 request.chiefComplaint(),
                 request.riskColor(),
                 request.flowchart(),
@@ -27,11 +23,7 @@ public final class TriageWebMapper {
     public static TriageResponse toResponse(Triage triage) {
         return new TriageResponse(
                 triage.getId(),
-                triage.getPatientName(),
-                triage.getVisitNumber(),
-                triage.getAge(),
-                triage.getSex(),
-                triage.getArrivedAt(),
+                triage.getVisitId(),
                 triage.getChiefComplaint(),
                 triage.getRiskColor(),
                 triage.getFlowchart(),

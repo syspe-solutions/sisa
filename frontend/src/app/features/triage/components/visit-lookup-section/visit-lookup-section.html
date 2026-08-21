@@ -1,0 +1,31 @@
+@if (visit(); as v) {
+  <div class="lookup-found">
+    <app-icon name="check_circle" />
+    <div class="lookup-found-text">
+      <span class="lookup-found-name">{{ v.patientName }}</span>
+      <span class="lookup-found-code">Ficha {{ v.callCode }}</span>
+    </div>
+    <button type="button" class="btn btn-outline" (click)="reset()">Trocar</button>
+  </div>
+} @else {
+  <div class="lookup-form">
+    <app-field label="Código da Ficha" class="lookup-field">
+      <input
+        class="input mono"
+        [value]="code()"
+        (input)="onCodeInput($event)"
+        (keyup.enter)="search()"
+        placeholder="000"
+        maxlength="3"
+        inputmode="numeric"
+        autocomplete="off"
+      />
+    </app-field>
+    <button type="button" class="btn btn-primary" [disabled]="loading()" (click)="search()">
+      {{ loading() ? 'Buscando...' : 'Buscar' }}
+    </button>
+  </div>
+  @if (error(); as message) {
+    <p class="error-text">{{ message }}</p>
+  }
+}

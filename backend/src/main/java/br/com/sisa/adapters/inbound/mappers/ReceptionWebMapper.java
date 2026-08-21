@@ -3,9 +3,9 @@ package br.com.sisa.adapters.inbound.mappers;
 import br.com.sisa.adapters.inbound.dto.CreateReceptionRequest;
 import br.com.sisa.adapters.inbound.dto.ServiceTypeResponse;
 import br.com.sisa.adapters.inbound.dto.VisitResponse;
+import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.reception.ServiceType;
-import br.com.sisa.domain.reception.Visit;
 
 public final class ReceptionWebMapper {
 
@@ -14,6 +14,7 @@ public final class ReceptionWebMapper {
 
     public static CheckInVisitCommand toCommand(CreateReceptionRequest request) {
         return new CheckInVisitCommand(
+                request.code(),
                 request.cpf(),
                 request.patientName(),
                 request.age(),
@@ -21,13 +22,16 @@ public final class ReceptionWebMapper {
                 request.serviceTypeCode());
     }
 
-    public static VisitResponse toResponse(Visit visit) {
+    public static VisitResponse toResponse(VisitDetails details) {
         return new VisitResponse(
-                visit.getId(),
-                visit.getPatientId(),
-                visit.getServiceTypeId(),
-                visit.getCallCode(),
-                visit.getArrivedAt());
+                details.visit().getId(),
+                details.visit().getPatientId(),
+                details.visit().getServiceTypeId(),
+                details.visit().getCallCode(),
+                details.visit().getArrivedAt(),
+                details.patientName(),
+                details.age(),
+                details.sex());
     }
 
     public static ServiceTypeResponse toResponse(ServiceType serviceType) {

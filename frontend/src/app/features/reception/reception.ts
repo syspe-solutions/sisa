@@ -5,13 +5,15 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 
 import { ReceptionApi, ServiceTypeApi } from '../../shared/api/reception-api';
 import { ApiErrorResponse, ServiceTypeResponse, VisitResponse } from '../../shared/api/reception-api.types';
+import { AccountMenu } from '../../shared/ui/account-menu/account-menu';
 import { Field } from '../../shared/ui/field/field';
+import { Header } from '../../shared/ui/header/header';
 import { SectionCard } from '../../shared/ui/section-card/section-card';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-reception',
-  imports: [ReactiveFormsModule, DatePipe, Field, SectionCard],
+  imports: [ReactiveFormsModule, DatePipe, AccountMenu, Field, Header, SectionCard],
   templateUrl: './reception.html',
   styleUrl: './reception.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +30,7 @@ export class Reception {
   protected readonly lastVisit = signal<{ visit: VisitResponse; patientName: string } | null>(null);
 
   protected readonly form = this.fb.group({
+    code: this.fb.control('', [Validators.required, Validators.pattern(/^\d{3}$/)]),
     cpf: this.fb.control('', Validators.required),
     patientName: this.fb.control('', Validators.required),
     age: this.fb.control<number | null>(null, Validators.required),
@@ -54,6 +57,7 @@ export class Reception {
 
     this.receptionApi
       .create({
+        code: value.code,
         cpf: value.cpf,
         patientName: value.patientName,
         age: value.age ?? 0,

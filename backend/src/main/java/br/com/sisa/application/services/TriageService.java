@@ -23,11 +23,7 @@ public class TriageService implements CreateTriageUseCase, FindTriageUseCase, Li
     @Override
     public Triage create(CreateTriageCommand command) {
         Triage triage = Triage.classify(
-                command.patientName(),
-                command.visitNumber(),
-                command.age(),
-                command.sex(),
-                command.arrivedAt(),
+                command.visitId(),
                 command.chiefComplaint(),
                 command.riskColor(),
                 command.flowchart(),

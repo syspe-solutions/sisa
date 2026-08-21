@@ -18,6 +18,10 @@ export class ReceptionApi {
     return this.http.get<VisitResponse>(`${this.baseUrl}/${id}`);
   }
 
+  findByCode(code: string): Observable<VisitResponse> {
+    return this.http.get<VisitResponse>(`${this.baseUrl}/by-code/${code}`);
+  }
+
   list(): Observable<VisitResponse[]> {
     return this.http.get<VisitResponse[]>(this.baseUrl);
   }

@@ -13,8 +13,10 @@ import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.reception.CreateVisitUseCase;
 import br.com.sisa.application.usecases.reception.FindVisitUseCase;
 import br.com.sisa.application.usecases.reception.ListVisitsUseCase;
+import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.patient.Patient;
+import br.com.sisa.domain.reception.DuplicateCallCodeException;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
@@ -25,31 +27,46 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class VisitService implements CreateVisitUseCase, FindVisitUseCase, ListVisitsUseCase {
 
-    private static final int MAX_CALL_CODE_ATTEMPTS = 3;
-
     private final VisitRepository visitRepository;
     private final PatientRepository patientRepository;
     private final ServiceTypeRepository serviceTypeRepository;
 
     @Override
-    public Visit create(CheckInVisitCommand command) {
+    public VisitDetails create(CheckInVisitCommand command) {
         Patient patient = findOrRegisterPatient(command);
         ServiceType serviceType = serviceTypeRepository.findByCode(command.serviceTypeCode())
                 .orElseThrow(() -> new ServiceTypeNotFoundException(command.serviceTypeCode()));
 
         LocalDateTime arrivedAt = LocalDateTime.now();
-        return checkInWithRetry(patient.getId(), serviceType, arrivedAt, MAX_CALL_CODE_ATTEMPTS);
+        Visit visit = Visit.checkIn(patient.getId(), serviceType.id(), command.code(), arrivedAt);
+        try {
+            visit = visitRepository.save(visit);
+        } catch (DataIntegrityViolationException duplicateCallCode) {
+            throw new DuplicateCallCodeException(command.code());
+        }
+
+        return toDetails(visit, patient);
     }
 
     @Override
-    public Visit findById(UUID id) {
-        return visitRepository.findById(id)
+    public VisitDetails findById(UUID id) {
+        Visit visit = visitRepository.findById(id)
                 .orElseThrow(() -> new VisitNotFoundException(id));
+        return toDetails(visit, findPatient(visit.getPatientId()));
     }
 
     @Override
-    public List<Visit> list() {
-        return visitRepository.findAll();
+    public VisitDetails findByCallCode(String callCode) {
+        Visit visit = visitRepository.findByCallCodeAndDate(callCode, LocalDateTime.now().toLocalDate())
+                .orElseThrow(() -> new VisitNotFoundException(callCode));
+        return toDetails(visit, findPatient(visit.getPatientId()));
+    }
+
+    @Override
+    public List<VisitDetails> list() {
+        return visitRepository.findAll().stream()
+                .map(visit -> toDetails(visit, findPatient(visit.getPatientId())))
+                .toList();
     }
 
     private Patient findOrRegisterPatient(CheckInVisitCommand command) {
@@ -58,22 +75,12 @@ public class VisitService implements CreateVisitUseCase, FindVisitUseCase, ListV
                         Patient.register(command.cpf(), command.patientName(), command.age(), command.sex())));
     }
 
-    private Visit checkInWithRetry(UUID patientId, ServiceType serviceType, LocalDateTime arrivedAt,
-            int remainingAttempts) {
-        String callCode = buildCallCode(serviceType, arrivedAt);
-        Visit visit = Visit.checkIn(patientId, serviceType.id(), callCode, arrivedAt);
-        try {
-            return visitRepository.save(visit);
-        } catch (DataIntegrityViolationException duplicateCallCode) {
-            if (remainingAttempts <= 1) {
-                throw duplicateCallCode;
-            }
-            return checkInWithRetry(patientId, serviceType, arrivedAt, remainingAttempts - 1);
-        }
+    private Patient findPatient(UUID patientId) {
+        return patientRepository.findById(patientId)
+                .orElseThrow(() -> new IllegalStateException("Patient referenced by visit not found: " + patientId));
     }
 
-    private String buildCallCode(ServiceType serviceType, LocalDateTime arrivedAt) {
-        int sequenceNumber = visitRepository.countByServiceTypeAndDate(serviceType.id(), arrivedAt.toLocalDate()) + 1;
-        return serviceType.code() + String.format("%03d", sequenceNumber);
+    private VisitDetails toDetails(Visit visit, Patient patient) {
+        return new VisitDetails(visit, patient.getPatientName(), patient.getAge(), patient.getSex());
     }
 }

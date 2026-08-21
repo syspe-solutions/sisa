@@ -2,9 +2,8 @@ package br.com.sisa.application.usecases.reception;
 
 import java.util.UUID;
 
-import br.com.sisa.domain.reception.Visit;
-
 public interface FindVisitUseCase {
+    VisitDetails findById(UUID id);
 
-    Visit findById(UUID id);
+    VisitDetails findByCallCode(String callCode);
 }

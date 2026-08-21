@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import br.com.sisa.domain.exception.ResourceNotFoundException;
+import br.com.sisa.domain.reception.DuplicateCallCodeException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -17,6 +18,12 @@ class GlobalExceptionHandler {
     ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiErrorResponse.of(HttpStatus.NOT_FOUND.value(), "Not found", ex.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateCallCodeException.class)
+    ResponseEntity<ApiErrorResponse> handleDuplicateCallCode(DuplicateCallCodeException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
