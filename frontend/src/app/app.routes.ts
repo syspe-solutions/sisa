@@ -7,4 +7,5 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'recepcao' },
   { path: 'recepcao', component: Reception },
   { path: 'triagem', component: Triage },
+  { path: 'call', component: Triage },
 ];
