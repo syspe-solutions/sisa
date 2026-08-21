@@ -8,5 +8,8 @@ public record VisitResponse(
         UUID patientId,
         UUID serviceTypeId,
         String callCode,
-        LocalDateTime arrivedAt) {
+        LocalDateTime arrivedAt,
+        String patientName,
+        Integer age,
+        String sex) {
 }

@@ -3,12 +3,7 @@
 export type RiskColorApi = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN' | 'BLUE';
 
 export interface CreateTriageRequest {
-  patientName: string;
-  visitNumber: string;
-  age: number;
-  sex: string;
-  /** ISO-8601 local date-time, e.g. "2026-08-09T14:30:00". */
-  arrivedAt: string;
+  visitId: string;
   chiefComplaint: string;
   riskColor: RiskColorApi;
   flowchart: string;

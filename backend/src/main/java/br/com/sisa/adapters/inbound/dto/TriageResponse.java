@@ -7,11 +7,7 @@ import br.com.sisa.domain.triage.TriageColor;
 
 public record TriageResponse(
         UUID id,
-        String patientName,
-        String visitNumber,
-        Integer age,
-        String sex,
-        LocalDateTime arrivedAt,
+        UUID visitId,
         String chiefComplaint,
         TriageColor riskColor,
         String flowchart,

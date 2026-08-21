@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import br.com.sisa.application.usecases.reception.CreateVisitUseCase;
 import br.com.sisa.application.usecases.reception.FindVisitUseCase;
 import br.com.sisa.application.usecases.reception.ListVisitsUseCase;
+import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitNotFoundException;
 
@@ -40,13 +41,14 @@ class ReceptionControllerTest {
 
     @Test
     void shouldCreateVisitAndReturn201() throws Exception {
-        Visit visit = Visit.checkIn(UUID.randomUUID(), UUID.randomUUID(), "CG001", LocalDateTime.now());
-        given(createVisitUseCase.create(any())).willReturn(visit);
+        Visit visit = Visit.checkIn(UUID.randomUUID(), UUID.randomUUID(), "001", LocalDateTime.now());
+        given(createVisitUseCase.create(any())).willReturn(new VisitDetails(visit, "Maria Silva", 34, "F"));
 
         mockMvc.perform(post("/api/v1/receptions")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
+                                  "code": "001",
                                   "cpf": "111.111.111-11",
                                   "patientName": "Maria Silva",
                                   "age": 34,
@@ -55,7 +57,7 @@ class ReceptionControllerTest {
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.callCode").value("CG001"));
+                .andExpect(jsonPath("$.callCode").value("001"));
     }
 
     @Test

@@ -14,8 +14,10 @@ import org.junit.jupiter.api.Test;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
+import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.patient.Patient;
+import br.com.sisa.domain.reception.DuplicateCallCodeException;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
@@ -34,6 +36,11 @@ class VisitServiceTest {
         public Patient save(Patient patient) {
             savedPatients.add(patient);
             return patient;
+        }
+
+        @Override
+        public Optional<Patient> findById(UUID id) {
+            return savedPatients.stream().filter(patient -> patient.getId().equals(id)).findFirst();
         }
 
         @Override
@@ -59,6 +66,12 @@ class VisitServiceTest {
     private final VisitRepository inMemoryVisitRepository = new VisitRepository() {
         @Override
         public Visit save(Visit visit) {
+            boolean duplicate = savedVisits.stream().anyMatch(existing ->
+                    existing.getCallCode().equals(visit.getCallCode())
+                            && existing.getArrivedAt().toLocalDate().equals(visit.getArrivedAt().toLocalDate()));
+            if (duplicate) {
+                throw new org.springframework.dao.DataIntegrityViolationException("duplicate call code");
+            }
             savedVisits.add(visit);
             return visit;
         }
@@ -69,16 +82,16 @@ class VisitServiceTest {
         }
 
         @Override
-        public List<Visit> findAll() {
-            return List.copyOf(savedVisits);
+        public Optional<Visit> findByCallCodeAndDate(String callCode, LocalDate date) {
+            return savedVisits.stream()
+                    .filter(visit -> visit.getCallCode().equals(callCode))
+                    .filter(visit -> visit.getArrivedAt().toLocalDate().equals(date))
+                    .findFirst();
         }
 
         @Override
-        public int countByServiceTypeAndDate(UUID serviceTypeId, LocalDate date) {
-            return (int) savedVisits.stream()
-                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
-                    .filter(visit -> visit.getArrivedAt().toLocalDate().equals(date))
-                    .count();
+        public List<Visit> findAll() {
+            return List.copyOf(savedVisits);
         }
     };
 
@@ -86,40 +99,51 @@ class VisitServiceTest {
             inMemoryVisitRepository, inMemoryPatientRepository, inMemoryServiceTypeRepository);
 
     @Test
-    void shouldRegisterNewPatientAndGenerateFirstCallCodeForServiceType() {
-        CheckInVisitCommand command = new CheckInVisitCommand("111.111.111-11", "Maria Silva", 34, "F", "CG");
+    void shouldRegisterNewPatientAndUseGivenTicketCode() {
+        CheckInVisitCommand command = new CheckInVisitCommand("001", "111.111.111-11", "Maria Silva", 34, "F", "CG");
 
-        Visit visit = visitService.create(command);
+        VisitDetails details = visitService.create(command);
 
-        assertThat(visit.getId()).isNotNull();
-        assertThat(visit.getCallCode()).isEqualTo("CG001");
+        assertThat(details.visit().getId()).isNotNull();
+        assertThat(details.visit().getCallCode()).isEqualTo("001");
+        assertThat(details.patientName()).isEqualTo("Maria Silva");
         assertThat(savedPatients).hasSize(1);
         assertThat(savedPatients.get(0).getCpf()).isEqualTo("111.111.111-11");
     }
 
     @Test
     void shouldReuseExistingPatientByCpf() {
-        visitService.create(new CheckInVisitCommand("222.222.222-22", "João Souza", 40, "M", "CG"));
-        Visit second = visitService.create(new CheckInVisitCommand("222.222.222-22", "João Souza", 40, "M", "ORT"));
+        visitService.create(new CheckInVisitCommand("001", "222.222.222-22", "João Souza", 40, "M", "CG"));
+        VisitDetails second = visitService.create(
+                new CheckInVisitCommand("002", "222.222.222-22", "João Souza", 40, "M", "ORT"));
 
         assertThat(savedPatients).hasSize(1);
-        assertThat(second.getPatientId()).isEqualTo(savedPatients.get(0).getId());
+        assertThat(second.visit().getPatientId()).isEqualTo(savedPatients.get(0).getId());
     }
 
     @Test
-    void shouldIncrementCallCodeSequencePerServiceType() {
-        visitService.create(new CheckInVisitCommand("333.333.333-33", "Ana Costa", 28, "F", "CG"));
-        Visit second = visitService.create(new CheckInVisitCommand("444.444.444-44", "Bruno Lima", 50, "M", "CG"));
-        Visit thirdOtherType = visitService.create(
-                new CheckInVisitCommand("555.555.555-55", "Carla Reis", 22, "F", "ORT"));
+    void shouldRejectDuplicateTicketCodeOnSameDay() {
+        visitService.create(new CheckInVisitCommand("003", "333.333.333-33", "Ana Costa", 28, "F", "CG"));
 
-        assertThat(second.getCallCode()).isEqualTo("CG002");
-        assertThat(thirdOtherType.getCallCode()).isEqualTo("ORT001");
+        CheckInVisitCommand duplicate =
+                new CheckInVisitCommand("003", "444.444.444-44", "Bruno Lima", 50, "M", "ORT");
+
+        assertThrows(DuplicateCallCodeException.class, () -> visitService.create(duplicate));
+    }
+
+    @Test
+    void shouldFindVisitByTicketCode() {
+        visitService.create(new CheckInVisitCommand("004", "555.555.555-55", "Carla Reis", 22, "F", "CG"));
+
+        VisitDetails found = visitService.findByCallCode("004");
+
+        assertThat(found.patientName()).isEqualTo("Carla Reis");
     }
 
     @Test
     void shouldThrowExceptionWhenServiceTypeDoesNotExist() {
-        CheckInVisitCommand command = new CheckInVisitCommand("666.666.666-66", "Duda Alves", 19, "F", "UNKNOWN");
+        CheckInVisitCommand command =
+                new CheckInVisitCommand("005", "666.666.666-66", "Duda Alves", 19, "F", "UNKNOWN");
 
         assertThrows(ServiceTypeNotFoundException.class, () -> visitService.create(command));
     }

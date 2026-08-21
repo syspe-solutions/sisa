@@ -1,7 +1,10 @@
-<header class="masthead">
-  <span class="eyebrow">Pronto Atendimento &middot; Enfermagem</span>
-  <h1>Ficha de Triagem — Protocolo de Manchester</h1>
-</header>
+<app-header
+  icon="emergency"
+  eyebrow="Pronto Atendimento · Enfermagem"
+  title="Ficha de Triagem — Protocolo de Manchester"
+>
+  <app-account-menu />
+</app-header>
 
 <div class="app-shell">
   <app-triage-nav
@@ -11,9 +14,9 @@
   />
 
   <main class="form-column">
-    <section app-section-card id="sec-id" title="Identificação Rápida"
-      subtitle="Usada para localizar a ficha e habilitar campos específicos (ex.: idade fértil).">
-      <app-identification-section [group]="form.controls.identification" />
+    <section app-section-card id="sec-id" title="Ficha do Paciente"
+      subtitle="Busque pelo código gerado na recepção — nome e dados do paciente vêm de lá.">
+      <app-visit-lookup-section (found)="onVisitFound($event)" (cleared)="onVisitCleared()" />
     </section>
 
     <section app-section-card id="sec-1" idx="01" title="Anamnese"

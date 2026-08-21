@@ -10,11 +10,7 @@ final class TriagePersistenceMapper {
     static TriageJpaEntity toEntity(Triage triage) {
         return new TriageJpaEntity(
             triage.getId(),
-            triage.getPatientName(),
-            triage.getVisitNumber(),
-            triage.getAge(),
-            triage.getSex(),
-            triage.getArrivedAt(),
+            triage.getVisitId(),
             triage.getChiefComplaint(),
             triage.getRiskColor(),
             triage.getFlowchart(),
@@ -26,11 +22,7 @@ final class TriagePersistenceMapper {
     static Triage toDomain(TriageJpaEntity entity) {
         return Triage.restore(
             entity.getId(),
-            entity.getPatientName(),
-            entity.getVisitNumber(),
-            entity.getAge(),
-            entity.getSex(),
-            entity.getArrivedAt(),
+            entity.getVisitId(),
             entity.getChiefComplaint(),
             entity.getRiskColor(),
             entity.getFlowchart(),

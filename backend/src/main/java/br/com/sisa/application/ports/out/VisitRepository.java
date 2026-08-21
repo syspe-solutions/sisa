@@ -13,7 +13,7 @@ public interface VisitRepository {
 
     Optional<Visit> findById(UUID id);
 
-    List<Visit> findAll();
+    Optional<Visit> findByCallCodeAndDate(String callCode, LocalDate date);
 
-    int countByServiceTypeAndDate(UUID serviceTypeId, LocalDate date);
+    List<Visit> findAll();
 }

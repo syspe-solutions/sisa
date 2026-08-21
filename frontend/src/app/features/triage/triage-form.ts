@@ -154,21 +154,6 @@ export const NAV_ITEMS: { id: SectionId; num: string; label: string; icon: strin
   { id: 'sec-8', num: '8', label: 'Classificação', icon: 'emergency' },
 ];
 
-function currentTime(): string {
-  return new Date().toTimeString().slice(0, 5);
-}
-
-export function createIdentificationGroup(fb: NonNullableFormBuilder) {
-  return fb.group({
-    name: fb.control(''),
-    visitNumber: fb.control(''),
-    age: fb.control<number | null>(null),
-    sex: fb.control(''),
-    arrivalTime: fb.control(currentTime()),
-  });
-}
-export type IdentificationGroup = ReturnType<typeof createIdentificationGroup>;
-
 export function createAnamnesisGroup(fb: NonNullableFormBuilder) {
   return fb.group({
     complaint: fb.control(''),
@@ -269,7 +254,6 @@ export type ManchesterGroup = ReturnType<typeof createManchesterGroup>;
 
 export function createTriageForm(fb: NonNullableFormBuilder) {
   return fb.group({
-    identification: createIdentificationGroup(fb),
     anamnesis: createAnamnesisGroup(fb),
     vitals: createVitalsGroup(fb),
     comorbidities: createComorbiditiesGroup(fb),

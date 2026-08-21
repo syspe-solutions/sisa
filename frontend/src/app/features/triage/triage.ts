@@ -12,8 +12,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder } from '@angular/forms';
 import { map } from 'rxjs';
 
+import { VisitResponse } from '../../shared/api/reception-api.types';
 import { TriageApi } from '../../shared/api/triage-api';
 import { ApiErrorResponse, CreateTriageRequest, RiskColorApi } from '../../shared/api/triage-api.types';
+import { AccountMenu } from '../../shared/ui/account-menu/account-menu';
+import { Header } from '../../shared/ui/header/header';
 import { SectionCard } from '../../shared/ui/section-card/section-card';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { AllergiesSection } from './components/allergies-section/allergies-section';
@@ -22,7 +25,7 @@ import { SurgeriesSection } from './components/surgeries-section/surgeries-secti
 import { ClassificationSection } from './components/classification-section/classification-section';
 import { ComorbiditiesSection } from './components/comorbidities-section/comorbidities-section';
 import { SpecificDataSection } from './components/specific-data-section/specific-data-section';
-import { IdentificationSection } from './components/identification-section/identification-section';
+import { VisitLookupSection } from './components/visit-lookup-section/visit-lookup-section';
 import { MedicationsSection } from './components/medications-section/medications-section';
 import { VitalSignsSection } from './components/vital-signs-section/vital-signs-section';
 import { TriageNav } from './components/triage-nav/triage-nav';
@@ -39,9 +42,11 @@ const RISK_COLOR_BY_COR: Record<Cor, RiskColorApi> = {
 @Component({
   selector: 'app-triage',
   imports: [
+    AccountMenu,
+    Header,
     SectionCard,
     TriageNav,
-    IdentificationSection,
+    VisitLookupSection,
     AnamnesisSection,
     VitalSignsSection,
     ComorbiditiesSection,
@@ -63,6 +68,7 @@ export class Triage {
 
   protected readonly form = createTriageForm(this.fb);
 
+  protected readonly visitLookup = signal<VisitResponse | null>(null);
   protected readonly finalColor = signal<Cor | null>(null);
   protected readonly registeredTime = signal<string | null>(null);
   protected readonly signed = signal(false);
@@ -77,8 +83,8 @@ export class Triage {
   );
 
   protected readonly fertileEligible = computed(() => {
-    const { sex, age } = this.formValue().identification;
-    return sex === 'feminino' && age !== null && age >= 10 && age <= 55;
+    const visit = this.visitLookup();
+    return !!visit && visit.sex === 'feminino' && visit.age >= 10 && visit.age <= 55;
   });
 
   protected readonly showSection7 = computed(
@@ -137,12 +143,7 @@ export class Triage {
   protected readonly sectionTouched = computed(() => {
     const v = this.formValue();
     const result: Record<SectionId, boolean> = {
-      'sec-id': !!(
-        v.identification.name ||
-        v.identification.visitNumber ||
-        v.identification.age ||
-        v.identification.sex
-      ),
+      'sec-id': !!this.visitLookup(),
       'sec-1': !!(v.anamnesis.complaint || v.anamnesis.history || v.anamnesis.durationValue),
       'sec-2': Object.values(v.vitals).some((value) => value !== null),
       'sec-3':
@@ -177,15 +178,8 @@ export class Triage {
 
   protected readonly progress = computed(() => {
     const v = this.formValue();
-    const textFields = [
-      v.identification.name,
-      v.identification.visitNumber,
-      v.identification.sex,
-      v.anamnesis.complaint,
-      v.anamnesis.history,
-    ];
+    const textFields = [v.anamnesis.complaint, v.anamnesis.history];
     const numericFields = [
-      v.identification.age,
       v.anamnesis.durationValue,
       v.vitals.sbp,
       v.vitals.dbp,
@@ -195,8 +189,9 @@ export class Triage {
       v.vitals.spo2,
       v.vitals.glucose,
     ];
-    const total = textFields.length + numericFields.length + 3;
+    const total = textFields.length + numericFields.length + 4;
     let filled = 0;
+    if (this.visitLookup()) filled++;
     textFields.forEach((field) => {
       if (field.trim() !== '') filled++;
     });
@@ -212,10 +207,6 @@ export class Triage {
   });
 
   constructor() {
-    this.form.controls.identification.controls.arrivalTime.setValue(
-      new Date().toTimeString().slice(0, 5),
-    );
-
     afterNextRender(() => {
       const sections = this.host.nativeElement.querySelectorAll<HTMLElement>('section[id]');
       const observer = new IntersectionObserver(
@@ -232,6 +223,14 @@ export class Triage {
     });
   }
 
+  protected onVisitFound(visit: VisitResponse): void {
+    this.visitLookup.set(visit);
+  }
+
+  protected onVisitCleared(): void {
+    this.visitLookup.set(null);
+  }
+
   protected selectFinalClassification(color: Cor): void {
     if (this.signed()) return;
     this.finalColor.set(color);
@@ -245,10 +244,15 @@ export class Triage {
   }
 
   protected signDigitally(): void {
+    const visit = this.visitLookup();
     const color = this.finalColor();
     const { name, coren } = this.form.controls.manchester.controls.signature.getRawValue();
     const time = this.registeredTime();
 
+    if (!visit) {
+      this.signatureError.set('Busque a ficha do paciente pelo código antes de assinar.');
+      return;
+    }
     if (!color) {
       this.signatureError.set('Selecione a classificação final antes de assinar.');
       return;
@@ -265,7 +269,7 @@ export class Triage {
     this.signatureError.set(null);
     this.saving.set(true);
 
-    this.triageApi.create(this.buildRequest(color, name, coren)).subscribe({
+    this.triageApi.create(this.buildRequest(visit, color, name, coren)).subscribe({
       next: (response) => {
         this.saving.set(false);
         this.signatureCode.set(`TR-${response.id.slice(0, 8).toUpperCase()}`);
@@ -291,15 +295,10 @@ export class Triage {
     }
   }
 
-  private buildRequest(color: Cor, name: string, coren: string): CreateTriageRequest {
+  private buildRequest(visit: VisitResponse, color: Cor, name: string, coren: string): CreateTriageRequest {
     const v = this.form.getRawValue();
-    const today = new Date().toISOString().slice(0, 10);
     return {
-      patientName: v.identification.name,
-      visitNumber: v.identification.visitNumber,
-      age: v.identification.age ?? 0,
-      sex: v.identification.sex,
-      arrivedAt: `${today}T${v.identification.arrivalTime}:00`,
+      visitId: visit.id,
       chiefComplaint: v.anamnesis.complaint,
       riskColor: RISK_COLOR_BY_COR[color],
       flowchart: v.manchester.flowchart,

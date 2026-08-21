@@ -23,11 +23,7 @@ class TriageJpaEntity {
     @Id
     private UUID id;
 
-    private String patientName;
-    private String visitNumber;
-    private Integer age;
-    private String sex;
-    private LocalDateTime arrivedAt;
+    private UUID visitId;
     private String chiefComplaint;
 
     @Enumerated(EnumType.STRING)

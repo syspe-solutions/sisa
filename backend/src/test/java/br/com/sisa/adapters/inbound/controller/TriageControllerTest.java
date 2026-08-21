@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -41,28 +40,25 @@ class TriageControllerTest {
 
     @Test
     void shouldCreateTriageAndReturn201() throws Exception {
-        Triage triage = Triage.classify("Maria Silva", "2026-000123", 34, "F", LocalDateTime.now(),
-                "Dor abdominal intensa", TriageColor.ORANGE, "Dor Abdominal", "Enf. João", "123456");
+        UUID visitId = UUID.randomUUID();
+        Triage triage = Triage.classify(visitId, "Dor abdominal intensa", TriageColor.ORANGE, "Dor Abdominal",
+                "Enf. João", "123456");
         given(createTriageUseCase.create(any())).willReturn(triage);
 
         mockMvc.perform(post("/api/v1/triages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "patientName": "Maria Silva",
-                                  "visitNumber": "2026-000123",
-                                  "age": 34,
-                                  "sex": "F",
-                                  "arrivedAt": "2026-08-07T10:00:00",
+                                  "visitId": "%s",
                                   "chiefComplaint": "Dor abdominal intensa",
                                   "riskColor": "ORANGE",
                                   "flowchart": "Dor Abdominal",
                                   "practitionerName": "Enf. João",
                                   "practitionerLicenseNumber": "123456"
                                 }
-                                """))
+                                """.formatted(visitId)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.patientName").value("Maria Silva"))
+                .andExpect(jsonPath("$.visitId").value(visitId.toString()))
                 .andExpect(jsonPath("$.riskColor").value("ORANGE"));
     }
 

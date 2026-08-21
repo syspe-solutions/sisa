@@ -3,7 +3,6 @@ package br.com.sisa.application.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -43,14 +42,14 @@ class TriageServiceTest {
 
     @Test
     void shouldCreateAndRetrieveATriage() {
+        UUID visitId = UUID.randomUUID();
         CreateTriageCommand command = new CreateTriageCommand(
-                "Maria Silva", "2026-000123", 34, "F", LocalDateTime.now(),
-                "Dor abdominal intensa", TriageColor.ORANGE, "Dor Abdominal", "Enf. João", "123456");
+                visitId, "Dor abdominal intensa", TriageColor.ORANGE, "Dor Abdominal", "Enf. João", "123456");
 
         Triage created = triageService.create(command);
 
         assertThat(created.getId()).isNotNull();
-        assertThat(triageService.findById(created.getId()).getPatientName()).isEqualTo("Maria Silva");
+        assertThat(triageService.findById(created.getId()).getVisitId()).isEqualTo(visitId);
         assertThat(triageService.list()).hasSize(1);
     }
 

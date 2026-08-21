@@ -1,7 +1,10 @@
-<header class="masthead">
-  <span class="eyebrow">Pronto Atendimento &middot; Recepção</span>
-  <h1>Recepção — Emissão de Ficha</h1>
-</header>
+<app-header
+  icon="how_to_reg"
+  eyebrow="Pronto Atendimento · Recepção"
+  title="Recepção — Emissão de Ficha"
+>
+  <app-account-menu />
+</app-header>
 
 <div class="page-shell">
   @if (lastVisit(); as last) {
@@ -19,7 +22,18 @@
     <section app-section-card title="Identificação do Paciente"
       subtitle="Busca o cadastro pelo CPF — se não existir, um novo cadastro é criado automaticamente.">
       <form class="grid" [formGroup]="form" (ngSubmit)="checkIn()">
-        <app-field label="CPF" class="span-2">
+        <app-field label="Código da Ficha">
+          <input
+            class="input mono"
+            formControlName="code"
+            placeholder="000"
+            maxlength="3"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+        </app-field>
+
+        <app-field label="CPF">
           <input class="input mono" formControlName="cpf" placeholder="000.000.000-00" autocomplete="off" />
         </app-field>
 

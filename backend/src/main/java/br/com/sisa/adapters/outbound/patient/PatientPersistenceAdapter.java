@@ -1,6 +1,7 @@
 package br.com.sisa.adapters.outbound.patient;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
@@ -19,6 +20,11 @@ class PatientPersistenceAdapter implements PatientRepository {
         PatientJpaEntity entity = PatientPersistenceMapper.toEntity(patient);
         PatientJpaEntity saved = patientJpaRepository.save(entity);
         return PatientPersistenceMapper.toDomain(saved);
+    }
+
+    @Override
+    public Optional<Patient> findById(UUID id) {
+        return patientJpaRepository.findById(id).map(PatientPersistenceMapper::toDomain);
     }
 
     @Override
