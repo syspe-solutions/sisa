@@ -1,0 +1,97 @@
+:host {
+  display: block;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border-subtle);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 14px max(20px, calc((100% - var(--header-max-width, 640px)) / 2));
+
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+}
+
+.masthead-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+
+  // app-icon renders Google's .material-icons span in its own template, out
+  // of reach of normal emulated-encapsulation selectors — ::ng-deep is the
+  // only way to size that glyph from here.
+  ::ng-deep .material-icons {
+    font-size: 20px;
+  }
+
+  @media (max-width: 480px) {
+    width: 32px;
+    height: 32px;
+
+    ::ng-deep .material-icons {
+      font-size: 17px;
+    }
+  }
+}
+
+.masthead-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 2px;
+}
+
+h1 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 480px) {
+    font-size: 17px;
+  }
+}
+
+// Projection point for page-specific controls (status badges, quick
+// actions, user/session info) — collapses cleanly when a page has none yet.
+.masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+
+  &:empty {
+    display: none;
+  }
+}

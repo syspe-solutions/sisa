@@ -1,0 +1,46 @@
+@if (auth.isAuthenticated$ | async) {
+  @if (auth.user$ | async; as user) {
+    <div class="account-menu">
+      <button
+        type="button"
+        class="account-trigger"
+        (click)="toggle()"
+        [attr.aria-expanded]="open()"
+      >
+        @if (user.picture && !pictureFailed()) {
+          <img
+            class="avatar"
+            [src]="user.picture"
+            [alt]="user.name ?? user.email ?? ''"
+            referrerpolicy="no-referrer"
+            (error)="pictureFailed.set(true)"
+          />
+        } @else {
+          <span class="avatar avatar-fallback">{{ initialsOf(user) }}</span>
+        }
+        <span class="account-name">{{ user.given_name ?? user.name }}</span>
+        <app-icon name="expand_more" />
+      </button>
+
+      @if (open()) {
+        <div class="account-dropdown">
+          <div class="account-dropdown-header">
+            <span class="account-dropdown-name">{{ user.name }}</span>
+            <span class="account-dropdown-email">{{ user.email }}</span>
+            @if (me(); as account) {
+              <span class="account-dropdown-roles">
+                {{ account.roles.length ? account.roles.join(', ') : 'Nenhum papel atribuído ainda' }}
+              </span>
+            }
+          </div>
+          <button type="button" class="account-dropdown-item" (click)="logout()">
+            <app-icon name="logout" />
+            Sair
+          </button>
+        </div>
+      }
+    </div>
+  }
+} @else {
+  <button type="button" class="btn btn-primary" (click)="login()">Entrar</button>
+}
