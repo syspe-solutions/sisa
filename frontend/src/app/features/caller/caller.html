@@ -27,14 +27,16 @@
       </div>
     </div>
   </div>
-    <section app-section-card title="Ficha emitida" subtitle="Entregue a pulseira ao paciente com o código abaixo.">
-      <div class="ticket-panel">
-        <span class="ticket-code">{{ last.visit.callCode }}</span>
-        <span class="ticket-patient">{{ last.patientName }}</span>
-        <span class="ticket-time">Entrada às {{ last.visit.arrivedAt | date: 'HH:mm' }}</span>
-        <button type="button" class="btn btn-primary" (click)="newCheckIn()">
-          Registrar próximo paciente
-        </button>
-      </div>
-    </section>
+    @if (last(); as last) {
+      <section app-section-card title="Ficha emitida" subtitle="Entregue a pulseira ao paciente com o código abaixo.">
+        <div class="ticket-panel">
+          <span class="ticket-code">{{ last.visit.callCode }}</span>
+          <span class="ticket-patient">{{ last.patientName }}</span>
+          <span class="ticket-time">Entrada às {{ last.visit.arrivedAt | date: 'HH:mm' }}</span>
+          <button type="button" class="btn btn-primary" (click)="newCheckIn()">
+            Registrar próximo paciente
+          </button>
+        </div>
+      </section>
+    }
 </div>
