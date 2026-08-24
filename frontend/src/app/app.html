@@ -1,7 +1,9 @@
-<nav class="global-nav">
-  <a routerLink="/recepcao" routerLinkActive="active">Recepção</a>
-  <a routerLink="/triagem" routerLinkActive="active">Triagem</a>
-</nav>
+@if (showChrome()) {
+  <nav class="global-nav">
+    <a routerLink="/recepcao" routerLinkActive="active">Recepção</a>
+    <a routerLink="/triagem" routerLinkActive="active">Triagem</a>
+  </nav>
+}
 
 <router-outlet />
 <app-toast-host />

@@ -1,24 +1,23 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 
-import { AccountMenu } from '../../shared/ui/account-menu/account-menu';
-import { Field } from '../../shared/ui/field/field';
-import { Header } from '../../shared/ui/header/header';
-import { SectionCard } from '../../shared/ui/section-card/section-card';
+import { CallerApi } from '../../shared/api/caller-api';
+import { CalledPanelItem } from '../../shared/api/caller-api.types';
 
 @Component({
   selector: 'app-caller',
-  imports: [ReactiveFormsModule],
+  imports: [],
   templateUrl: './caller.html',
   styleUrl: './caller.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Caller {
-  constructor() {
-    this.serviceTypeApi.list().subscribe({
-      next: (types) => this.serviceTypes.set(types),
-      error: () => this.toast.show('Não foi possível carregar os tipos de atendimento.'),
-    });
-  }
+  private readonly callerApi = inject(CallerApi);
+
+  protected readonly panel = toSignal(this.callerApi.pollPanel(), {
+    initialValue: [] as CalledPanelItem[],
+  });
+
+  protected readonly last = computed(() => this.panel()[0] ?? null);
+  protected readonly previous = computed(() => this.panel().slice(1, 6));
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 
 import br.com.sisa.application.ports.out.VisitRepository;
@@ -39,6 +40,13 @@ class VisitPersistenceAdapter implements VisitRepository {
     @Override
     public List<Visit> findAll() {
         return visitJpaRepository.findAll().stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Visit> findMostRecent(int limit) {
+        return visitJpaRepository.findAllByOrderByArrivedAtDesc(PageRequest.of(0, limit)).stream()
                 .map(VisitPersistenceMapper::toDomain)
                 .toList();
     }

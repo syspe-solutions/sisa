@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/accounts/")
 @RequiredArgsConstructor
 public class AccountController {
-    // TODO: wire CreateAccount use case once it's implemented — stubbed just
+    // TODO: wire CreateAccountUseCase once it's implemented — stubbed just
     // to keep the module compiling.
     @PostMapping
     public ResponseEntity<CreateAccountResponse> create(@Valid @RequestBody CreateAccountRequest request) {

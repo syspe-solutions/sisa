@@ -2,6 +2,7 @@ package br.com.sisa.adapters.outbound.reception;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,11 @@ import lombok.RequiredArgsConstructor;
 class ServiceTypePersistenceAdapter implements ServiceTypeRepository {
 
     private final ServiceTypeJpaRepository serviceTypeJpaRepository;
+
+    @Override
+    public Optional<ServiceType> findById(UUID id) {
+        return serviceTypeJpaRepository.findById(id).map(ServiceTypePersistenceMapper::toDomain);
+    }
 
     @Override
     public Optional<ServiceType> findByCode(String code) {

@@ -1,8 +1,10 @@
 package br.com.sisa.adapters.inbound.mappers;
 
+import br.com.sisa.adapters.inbound.dto.CalledResponse;
 import br.com.sisa.adapters.inbound.dto.CreateReceptionRequest;
 import br.com.sisa.adapters.inbound.dto.ServiceTypeResponse;
 import br.com.sisa.adapters.inbound.dto.VisitResponse;
+import br.com.sisa.application.usecases.reception.CalledPanelList;
 import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.reception.ServiceType;
@@ -36,5 +38,9 @@ public final class ReceptionWebMapper {
 
     public static ServiceTypeResponse toResponse(ServiceType serviceType) {
         return new ServiceTypeResponse(serviceType.id(), serviceType.code(), serviceType.name());
+    }
+
+    public static CalledResponse toResponse(CalledPanelList called) {
+        return new CalledResponse(called.code(), called.room(), called.patientName());
     }
 }

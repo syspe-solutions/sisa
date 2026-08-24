@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
+import br.com.sisa.application.usecases.reception.CalledPanelList;
+import br.com.sisa.application.usecases.reception.CalledPanelUseCase;
 import br.com.sisa.application.usecases.reception.CreateVisitUseCase;
 import br.com.sisa.application.usecases.reception.FindVisitUseCase;
 import br.com.sisa.application.usecases.reception.ListVisitsUseCase;
@@ -25,7 +27,10 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class VisitService implements CreateVisitUseCase, FindVisitUseCase, ListVisitsUseCase {
+public class VisitService
+        implements CreateVisitUseCase, FindVisitUseCase, ListVisitsUseCase, CalledPanelUseCase {
+
+    private static final int CALLED_PANEL_SIZE = 5;
 
     private final VisitRepository visitRepository;
     private final PatientRepository patientRepository;
@@ -69,6 +74,13 @@ public class VisitService implements CreateVisitUseCase, FindVisitUseCase, ListV
                 .toList();
     }
 
+    @Override
+    public List<CalledPanelList> panel() {
+        return visitRepository.findMostRecent(CALLED_PANEL_SIZE).stream()
+                .map(this::toCalledPanelList)
+                .toList();
+    }
+
     private Patient findOrRegisterPatient(CheckInVisitCommand command) {
         return patientRepository.findByCpf(command.cpf())
                 .orElseGet(() -> patientRepository.save(
@@ -80,7 +92,19 @@ public class VisitService implements CreateVisitUseCase, FindVisitUseCase, ListV
                 .orElseThrow(() -> new IllegalStateException("Patient referenced by visit not found: " + patientId));
     }
 
+    private ServiceType findServiceType(UUID serviceTypeId) {
+        return serviceTypeRepository.findById(serviceTypeId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Service type referenced by visit not found: " + serviceTypeId));
+    }
+
     private VisitDetails toDetails(Visit visit, Patient patient) {
         return new VisitDetails(visit, patient.getPatientName(), patient.getAge(), patient.getSex());
+    }
+
+    private CalledPanelList toCalledPanelList(Visit visit) {
+        Patient patient = findPatient(visit.getPatientId());
+        ServiceType serviceType = findServiceType(visit.getServiceTypeId());
+        return new CalledPanelList(visit.getCallCode(), serviceType.name(), patient.getPatientName());
     }
 }

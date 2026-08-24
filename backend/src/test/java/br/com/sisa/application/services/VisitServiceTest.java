@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
+import br.com.sisa.application.usecases.reception.CalledPanelList;
 import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.patient.Patient;
@@ -50,6 +52,13 @@ class VisitServiceTest {
     };
 
     private final ServiceTypeRepository inMemoryServiceTypeRepository = new ServiceTypeRepository() {
+        @Override
+        public Optional<ServiceType> findById(UUID id) {
+            return List.of(clinicoGeral, ortopedia).stream()
+                    .filter(serviceType -> serviceType.id().equals(id))
+                    .findFirst();
+        }
+
         @Override
         public Optional<ServiceType> findByCode(String code) {
             return List.of(clinicoGeral, ortopedia).stream()
@@ -92,6 +101,14 @@ class VisitServiceTest {
         @Override
         public List<Visit> findAll() {
             return List.copyOf(savedVisits);
+        }
+
+        @Override
+        public List<Visit> findMostRecent(int limit) {
+            return savedVisits.stream()
+                    .sorted(Comparator.comparing(Visit::getArrivedAt).reversed())
+                    .limit(limit)
+                    .toList();
         }
     };
 
@@ -151,5 +168,22 @@ class VisitServiceTest {
     @Test
     void shouldThrowExceptionWhenVisitDoesNotExist() {
         assertThrows(VisitNotFoundException.class, () -> visitService.findById(UUID.randomUUID()));
+    }
+
+    @Test
+    void shouldReturnOnlyTheFiveMostRecentVisitsOnThePanelMostRecentFirst() {
+        for (int ticket = 1; ticket <= 6; ticket++) {
+            visitService.create(new CheckInVisitCommand(
+                    "%03d".formatted(ticket), "700.000.000-%02d".formatted(ticket), "Paciente " + ticket, 30, "F",
+                    "CG"));
+        }
+
+        List<CalledPanelList> panel = visitService.panel();
+
+        assertThat(panel).hasSize(5);
+        assertThat(panel).extracting(CalledPanelList::code)
+                .containsExactly("006", "005", "004", "003", "002");
+        assertThat(panel).extracting(CalledPanelList::room).containsOnly("Clínico Geral");
+        assertThat(panel.get(0).patientName()).isEqualTo("Paciente 6");
     }
 }

@@ -37,7 +37,8 @@ public class SecurityConfig {
                         // token to every call and a route guard, plus real RBAC data (the
                         // roles/hierarchies/sectors tables are still empty). Follow-up.
                         .requestMatchers(
-                                "/api/v1/receptions/**", "/api/v1/triages/**", "/api/v1/service-types/**")
+                                "/api/v1/receptions/**", "/api/v1/triages/**", "/api/v1/service-types/**",
+                                "/api/v1/calleds/**")
                         .permitAll()
                         .anyRequest()
                         .authenticated())
