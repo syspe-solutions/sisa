@@ -1,28 +1,48 @@
+<app-header
+  icon="how_to_reg"
+  eyebrow="Pronto Atendimento · Recepção"
+  title="Recepção — Emissão de Ficha"
+>
+  <app-account-menu />
+</app-header>
+
 <div class="page-shell">
-  @if (last(); as call) {
-    <section class="current-call">
-      <span class="current-call-label">Chamando</span>
-      <h1 class="current-call-name">{{ call.patientName }}</h1>
-      <div class="current-call-meta">
-        <span class="current-call-code">{{ call.code }}</span>
-        <span class="current-call-room">Sala {{ call.room }}</span>
+  <div class="panel-grid">
+    <div>
+        <h2 class="called_name"></h2>
+        <h3 class="called_room"></h3>
+    </div>
+    <div>
+      <div class="previous_called">
+        <h2 class="previous_called_name"></h2>
+        <h3 class="previous_called_room"></h3>
+      </div>
+      <div class="previous_called">
+        <h2 class="previous_called_name"></h2>
+        <h3 class="previous_called_room"></h3>
+      </div>
+      <div class="previous_called">
+        <h2 class="previous_called_name"></h2>
+        <h3 class="previous_called_room"></h3>
+      </div>
+      <div class="previous_called">
+        <h2 class="previous_called_name"></h2>
+        <h3 class="previous_called_room"></h3>
+      </div>
+      <div class="previous_called">
+        <h2 class="previous_called_name"></h2>
+        <h3 class="previous_called_room"></h3>
+      </div>
+    </div>
+  </div>
+    <section app-section-card title="Ficha emitida" subtitle="Entregue a pulseira ao paciente com o código abaixo.">
+      <div class="ticket-panel">
+        <span class="ticket-code">{{ last.visit.callCode }}</span>
+        <span class="ticket-patient">{{ last.patientName }}</span>
+        <span class="ticket-time">Entrada às {{ last.visit.arrivedAt | date: 'HH:mm' }}</span>
+        <button type="button" class="btn btn-primary" (click)="newCheckIn()">
+          Registrar próximo paciente
+        </button>
       </div>
     </section>
-  } @else {
-    <section class="current-call current-call-empty">
-      <span class="current-call-label">Aguardando chamada</span>
-    </section>
-  }
-
-  @if (previous().length) {
-    <ul class="previous-list">
-      @for (call of previous(); track call.code) {
-        <li class="previous-item">
-          <span class="previous-item-name">{{ call.patientName }}</span>
-          <span class="previous-item-code">{{ call.code }}</span>
-          <span class="previous-item-room">Sala {{ call.room }}</span>
-        </li>
-      }
-    </ul>
-  }
 </div>
