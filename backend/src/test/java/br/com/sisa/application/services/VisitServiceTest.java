@@ -12,6 +12,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.sisa.application.ports.out.CalledPanelPublisher;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
@@ -112,8 +113,13 @@ class VisitServiceTest {
         }
     };
 
+    private final List<CalledPanelList> publishedCalledPanelEntries = new ArrayList<>();
+
+    private final CalledPanelPublisher spyingCalledPanelPublisher = publishedCalledPanelEntries::add;
+
     private final VisitService visitService = new VisitService(
-            inMemoryVisitRepository, inMemoryPatientRepository, inMemoryServiceTypeRepository);
+            inMemoryVisitRepository, inMemoryPatientRepository, inMemoryServiceTypeRepository,
+            spyingCalledPanelPublisher);
 
     @Test
     void shouldRegisterNewPatientAndUseGivenTicketCode() {
@@ -168,6 +174,16 @@ class VisitServiceTest {
     @Test
     void shouldThrowExceptionWhenVisitDoesNotExist() {
         assertThrows(VisitNotFoundException.class, () -> visitService.findById(UUID.randomUUID()));
+    }
+
+    @Test
+    void shouldPublishToCalledPanelOnCheckIn() {
+        visitService.create(new CheckInVisitCommand("007", "777.777.777-77", "Elis Souza", 27, "F", "ORT"));
+
+        assertThat(publishedCalledPanelEntries).hasSize(1);
+        assertThat(publishedCalledPanelEntries.get(0).code()).isEqualTo("007");
+        assertThat(publishedCalledPanelEntries.get(0).room()).isEqualTo("Ortopedia");
+        assertThat(publishedCalledPanelEntries.get(0).patientName()).isEqualTo("Elis Souza");
     }
 
     @Test

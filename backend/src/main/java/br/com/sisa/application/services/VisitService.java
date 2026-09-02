@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import br.com.sisa.application.ports.out.CalledPanelPublisher;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
@@ -35,6 +36,7 @@ public class VisitService
     private final VisitRepository visitRepository;
     private final PatientRepository patientRepository;
     private final ServiceTypeRepository serviceTypeRepository;
+    private final CalledPanelPublisher calledPanelPublisher;
 
     @Override
     public VisitDetails create(CheckInVisitCommand command) {
@@ -49,6 +51,8 @@ public class VisitService
         } catch (DataIntegrityViolationException duplicateCallCode) {
             throw new DuplicateCallCodeException(command.code());
         }
+
+        calledPanelPublisher.publish(toCalledPanelList(visit, patient, serviceType));
 
         return toDetails(visit, patient);
     }
@@ -105,6 +109,10 @@ public class VisitService
     private CalledPanelList toCalledPanelList(Visit visit) {
         Patient patient = findPatient(visit.getPatientId());
         ServiceType serviceType = findServiceType(visit.getServiceTypeId());
+        return toCalledPanelList(visit, patient, serviceType);
+    }
+
+    private CalledPanelList toCalledPanelList(Visit visit, Patient patient, ServiceType serviceType) {
         return new CalledPanelList(visit.getCallCode(), serviceType.name(), patient.getPatientName());
     }
 }
