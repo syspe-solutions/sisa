@@ -22,7 +22,10 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  // The call-display panel is meant to fill a standalone screen (TV/monitor
-  // in the waiting room) — no app chrome.
-  protected readonly showChrome = computed(() => !this.currentUrl().startsWith('/call'));
+  // The call-display panel and the specialty totem are meant to fill a
+  // standalone screen (TV/monitor or kiosk in the waiting room) — no app chrome.
+  private static readonly CHROMELESS_PREFIXES = ['/call', '/totem'];
+  protected readonly showChrome = computed(
+    () => !App.CHROMELESS_PREFIXES.some((prefix) => this.currentUrl().startsWith(prefix)),
+  );
 }

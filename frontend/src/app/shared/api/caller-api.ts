@@ -1,23 +1,38 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, switchMap, timer } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { CalledPanelItem } from './caller-api.types';
-
-const POLL_INTERVAL_MS = 10_000;
+import { CalledPanelEvent, CalledPanelItem } from './caller-api.types';
 
 @Injectable({ providedIn: 'root' })
 export class CallerApi {
-  private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/calleds`;
 
-  panel(): Observable<CalledPanelItem[]> {
-    return this.http.get<CalledPanelItem[]>(`${this.baseUrl}/panel`);
-  }
+  /**
+   * Opens the panel SSE stream: a `snapshot` event with the current panel,
+   * then one `called` event per new check-in, most recent first.
+   */
+  streamPanel(): Observable<CalledPanelEvent> {
+    return new Observable<CalledPanelEvent>((subscriber) => {
+      const eventSource = new EventSource(`${this.baseUrl}/panel`);
 
-  /** Re-fetches the panel every 10s, starting immediately. */
-  pollPanel(): Observable<CalledPanelItem[]> {
-    return timer(0, POLL_INTERVAL_MS).pipe(switchMap(() => this.panel()));
+      eventSource.addEventListener('snapshot', (event: MessageEvent<string>) => {
+        subscriber.next({ type: 'snapshot', items: JSON.parse(event.data) as CalledPanelItem[] });
+      });
+
+      eventSource.addEventListener('called', (event: MessageEvent<string>) => {
+        subscriber.next({ type: 'called', item: JSON.parse(event.data) as CalledPanelItem });
+      });
+
+      // EventSource retries transient drops on its own; only a closed
+      // connection (server gave up, e.g. after a non-2xx response) is fatal.
+      eventSource.onerror = () => {
+        if (eventSource.readyState === EventSource.CLOSED) {
+          subscriber.error(new Error('Called panel stream connection lost'));
+        }
+      };
+
+      return () => eventSource.close();
+    });
   }
 }

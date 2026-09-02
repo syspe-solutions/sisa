@@ -1,0 +1,8 @@
+<div class="grid">
+  @for (quadrant of quadrants; track quadrant.label) {
+    <button type="button" class="quadrant">
+      <app-icon [name]="quadrant.icon" />
+      <span class="quadrant-label">{{ quadrant.label }}</span>
+    </button>
+  }
+</div>
