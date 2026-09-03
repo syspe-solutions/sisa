@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.domain.reception.Visit;
+import br.com.sisa.domain.reception.VisitStatus;
 import lombok.RequiredArgsConstructor;
 
 @Component
@@ -47,6 +48,24 @@ class VisitPersistenceAdapter implements VisitRepository {
     @Override
     public List<Visit> findMostRecent(int limit) {
         return visitJpaRepository.findAllByOrderByArrivedAtDesc(PageRequest.of(0, limit)).stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Visit> findWaitingByServiceType(UUID serviceTypeId) {
+        return visitJpaRepository
+                .findByServiceTypeIdAndStatusOrderByArrivedAtAsc(serviceTypeId, VisitStatus.WAITING).stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit) {
+        return visitJpaRepository
+                .findByServiceTypeIdAndStatusOrderByCalledAtDesc(
+                        serviceTypeId, VisitStatus.CALLED, PageRequest.of(0, limit))
+                .stream()
                 .map(VisitPersistenceMapper::toDomain)
                 .toList();
     }

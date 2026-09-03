@@ -25,6 +25,7 @@ import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitNotFoundException;
+import br.com.sisa.domain.reception.VisitStatus;
 
 class VisitServiceTest {
 
@@ -108,6 +109,25 @@ class VisitServiceTest {
         public List<Visit> findMostRecent(int limit) {
             return savedVisits.stream()
                     .sorted(Comparator.comparing(Visit::getArrivedAt).reversed())
+                    .limit(limit)
+                    .toList();
+        }
+
+        @Override
+        public List<Visit> findWaitingByServiceType(UUID serviceTypeId) {
+            return savedVisits.stream()
+                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
+                    .filter(visit -> visit.getStatus() == VisitStatus.WAITING)
+                    .sorted(Comparator.comparing(Visit::getArrivedAt))
+                    .toList();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit) {
+            return savedVisits.stream()
+                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
+                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED)
+                    .sorted(Comparator.comparing(Visit::getCalledAt).reversed())
                     .limit(limit)
                     .toList();
         }

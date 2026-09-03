@@ -18,4 +18,8 @@ public interface VisitRepository {
     List<Visit> findAll();
 
     List<Visit> findMostRecent(int limit);
+
+    List<Visit> findWaitingByServiceType(UUID serviceTypeId);
+
+    List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit);
 }

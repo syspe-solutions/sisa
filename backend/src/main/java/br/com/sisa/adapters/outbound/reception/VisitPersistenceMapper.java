@@ -13,7 +13,9 @@ final class VisitPersistenceMapper {
                 visit.getPatientId(),
                 visit.getServiceTypeId(),
                 visit.getCallCode(),
-                visit.getArrivedAt());
+                visit.getArrivedAt(),
+                visit.getStatus(),
+                visit.getCalledAt());
     }
 
     static Visit toDomain(VisitJpaEntity entity) {
@@ -22,6 +24,8 @@ final class VisitPersistenceMapper {
                 entity.getPatientId(),
                 entity.getServiceTypeId(),
                 entity.getCallCode(),
-                entity.getArrivedAt());
+                entity.getArrivedAt(),
+                entity.getStatus(),
+                entity.getCalledAt());
     }
 }

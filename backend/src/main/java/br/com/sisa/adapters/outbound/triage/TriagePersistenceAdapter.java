@@ -29,6 +29,11 @@ class TriagePersistenceAdapter implements TriageRepository {
     }
 
     @Override
+    public Optional<Triage> findByVisitId(UUID visitId) {
+        return triageJpaRepository.findByVisitId(visitId).map(TriagePersistenceMapper::toDomain);
+    }
+
+    @Override
     public List<Triage> findAll() {
         return triageJpaRepository.findAll().stream()
                 .map(TriagePersistenceMapper::toDomain)

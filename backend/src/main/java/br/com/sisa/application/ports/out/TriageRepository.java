@@ -12,5 +12,7 @@ public interface TriageRepository {
 
     Optional<Triage> findById(UUID id);
 
+    Optional<Triage> findByVisitId(UUID visitId);
+
     List<Triage> findAll();
 }

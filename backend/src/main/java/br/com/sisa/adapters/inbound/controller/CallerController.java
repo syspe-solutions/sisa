@@ -6,6 +6,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -13,6 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import br.com.sisa.adapters.inbound.dto.CalledResponse;
 import br.com.sisa.adapters.inbound.mappers.ReceptionWebMapper;
 import br.com.sisa.application.ports.out.CalledPanelPublisher;
+import br.com.sisa.application.usecases.caller.CallUseCase;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
 import br.com.sisa.application.usecases.reception.CalledPanelUseCase;
 import lombok.RequiredArgsConstructor;
@@ -33,8 +36,23 @@ public class CallerController implements CalledPanelPublisher {
     private static final long PANEL_EMITTER_TIMEOUT_MILLISECONDS = Long.MAX_VALUE;
 
     private final List<SseEmitter> panelEmitters = new CopyOnWriteArrayList<>();
-
     private final CalledPanelUseCase calledPanelUseCase;
+    private final CallUseCase callUseCase;
+
+    @PostMapping("/{serviceTypeCode}/current")
+    public CalledResponse callCurrent(@PathVariable String serviceTypeCode) {
+        return ReceptionWebMapper.toResponse(callUseCase.callCurrent(serviceTypeCode));
+    }
+
+    @PostMapping("/{serviceTypeCode}/next")
+    public CalledResponse callNext(@PathVariable String serviceTypeCode) {
+        return ReceptionWebMapper.toResponse(callUseCase.callNext(serviceTypeCode));
+    }
+
+    @PostMapping("/{serviceTypeCode}/previous")
+    public CalledResponse callPrevious(@PathVariable String serviceTypeCode) {
+        return ReceptionWebMapper.toResponse(callUseCase.callPrevious(serviceTypeCode));
+    }
 
     @GetMapping(value = "/panel", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter streamPanel() {

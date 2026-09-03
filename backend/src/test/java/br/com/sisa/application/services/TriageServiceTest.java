@@ -33,6 +33,11 @@ class TriageServiceTest {
         }
 
         @Override
+        public Optional<Triage> findByVisitId(UUID visitId) {
+            return savedTriages.stream().filter(triage -> triage.getVisitId().equals(visitId)).findFirst();
+        }
+
+        @Override
         public List<Triage> findAll() {
             return List.copyOf(savedTriages);
         }
