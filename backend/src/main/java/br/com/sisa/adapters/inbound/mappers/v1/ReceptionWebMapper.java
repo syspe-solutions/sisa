@@ -3,8 +3,10 @@ package br.com.sisa.adapters.inbound.mappers.v1;
 import br.com.sisa.adapters.inbound.dto.v1.CalledResponse;
 import br.com.sisa.adapters.inbound.dto.v1.CreateReceptionRequest;
 import br.com.sisa.adapters.inbound.dto.v1.ServiceTypeResponse;
+import br.com.sisa.adapters.inbound.dto.v1.TicketResponse;
 import br.com.sisa.adapters.inbound.dto.v1.VisitResponse;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
+import br.com.sisa.application.usecases.reception.TicketDetails;
 import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.reception.ServiceType;
@@ -34,6 +36,14 @@ public final class ReceptionWebMapper {
                 details.patientName(),
                 details.age(),
                 details.sex());
+    }
+
+    public static TicketResponse toResponse(TicketDetails ticket) {
+        return new TicketResponse(
+                ticket.visit().getCallCode(),
+                ticket.serviceType().code(),
+                ticket.serviceType().name(),
+                ticket.visit().getArrivedAt());
     }
 
     public static ServiceTypeResponse toResponse(ServiceType serviceType) {

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import br.com.sisa.domain.exception.ResourceNotFoundException;
 import br.com.sisa.domain.reception.DuplicateCallCodeException;
+import br.com.sisa.domain.reception.TicketLimitReachedException;
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -22,6 +23,12 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateCallCodeException.class)
     ResponseEntity<ApiErrorResponse> handleDuplicateCallCode(DuplicateCallCodeException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler(TicketLimitReachedException.class)
+    ResponseEntity<ApiErrorResponse> handleTicketLimitReached(TicketLimitReachedException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
     }

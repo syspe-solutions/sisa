@@ -1,7 +1,9 @@
 package br.com.sisa.application.services;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,6 +26,7 @@ import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitNotFoundException;
+import br.com.sisa.domain.reception.VisitStatus;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -45,7 +48,10 @@ public class VisitService
                 .orElseThrow(() -> new ServiceTypeNotFoundException(command.serviceTypeCode()));
 
         LocalDateTime arrivedAt = LocalDateTime.now();
-        Visit visit = Visit.checkIn(patient.getId(), serviceType.id(), command.code(), arrivedAt);
+        // A ticket taken at the totem is completed here, keeping its code and arrival time.
+        Visit visit = issuedTicket(command.code(), arrivedAt.toLocalDate())
+                .map(ticket -> ticket.register(patient.getId(), serviceType.id()))
+                .orElseGet(() -> Visit.checkIn(patient.getId(), serviceType.id(), command.code(), arrivedAt));
         try {
             visit = visitRepository.save(visit);
         } catch (DataIntegrityViolationException duplicateCallCode) {
@@ -66,7 +72,9 @@ public class VisitService
 
     @Override
     public VisitDetails findByCallCode(String callCode) {
+        // A ticket still waiting for registration has no patient yet, so it is not a findable visit.
         Visit visit = visitRepository.findByCallCodeAndDate(callCode, LocalDateTime.now().toLocalDate())
+                .filter(found -> found.getStatus() != VisitStatus.ISSUED)
                 .orElseThrow(() -> new VisitNotFoundException(callCode));
         return toDetails(visit, findPatient(visit.getPatientId()));
     }
@@ -74,13 +82,14 @@ public class VisitService
     @Override
     public List<VisitDetails> list() {
         return visitRepository.findAll().stream()
-                .map(visit -> toDetails(visit, findPatient(visit.getPatientId())))
+                .map(visit -> toDetails(visit, visit.getPatientId() == null ? null : findPatient(visit.getPatientId())))
                 .toList();
     }
 
     @Override
     public List<CalledPanelList> panel() {
         return visitRepository.findMostRecent(CALLED_PANEL_SIZE).stream()
+                .filter(visit -> visit.getPatientId() != null)
                 .map(this::toCalledPanelList)
                 .toList();
     }
@@ -89,6 +98,14 @@ public class VisitService
         return patientRepository.findByCpf(command.cpf())
                 .orElseGet(() -> patientRepository.save(
                         Patient.register(command.cpf(), command.patientName(), command.age(), command.sex())));
+    }
+
+    private Optional<Visit> issuedTicket(String code, LocalDate date) {
+        if (code == null) {
+            return Optional.empty();
+        }
+        return visitRepository.findByCallCodeAndDate(code, date)
+                .filter(visit -> visit.getStatus() == VisitStatus.ISSUED);
     }
 
     private Patient findPatient(UUID patientId) {
@@ -103,6 +120,9 @@ public class VisitService
     }
 
     private VisitDetails toDetails(Visit visit, Patient patient) {
+        if (patient == null) {
+            return new VisitDetails(visit, null, null, null);
+        }
         return new VisitDetails(visit, patient.getPatientName(), patient.getAge(), patient.getSex());
     }
 

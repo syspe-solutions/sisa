@@ -40,7 +40,8 @@ public class SecurityConfig {
                         // roles/hierarchies/sectors tables are still empty). Follow-up.
                         .requestMatchers(
                                 ApiV1.PREFIX + "/receptions/**", ApiV1.PREFIX + "/triages/**",
-                                ApiV1.PREFIX + "/service-types/**", ApiV1.PREFIX + "/calleds/**")
+                                ApiV1.PREFIX + "/service-types/**", ApiV1.PREFIX + "/calleds/**",
+                                ApiV1.PREFIX + "/tickets/**")
                         .permitAll()
                         .anyRequest()
                         .authenticated())

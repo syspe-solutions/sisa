@@ -116,6 +116,14 @@ class CallServiceTest {
         }
 
         @Override
+        public List<String> findCallCodesByDate(LocalDate date) {
+            return visits.stream()
+                    .filter(visit -> visit.getArrivedAt().toLocalDate().equals(date))
+                    .map(Visit::getCallCode)
+                    .toList();
+        }
+
+        @Override
         public List<Visit> findAll() {
             return List.copyOf(visits);
         }

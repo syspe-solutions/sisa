@@ -39,6 +39,11 @@ class VisitPersistenceAdapter implements VisitRepository {
     }
 
     @Override
+    public List<String> findCallCodesByDate(LocalDate date) {
+        return visitJpaRepository.findCallCodesBetween(date.atStartOfDay(), date.plusDays(1).atStartOfDay());
+    }
+
+    @Override
     public List<Visit> findAll() {
         return visitJpaRepository.findAll().stream()
                 .map(VisitPersistenceMapper::toDomain)

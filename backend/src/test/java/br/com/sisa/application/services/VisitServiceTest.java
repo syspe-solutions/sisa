@@ -78,11 +78,13 @@ class VisitServiceTest {
         @Override
         public Visit save(Visit visit) {
             boolean duplicate = savedVisits.stream().anyMatch(existing ->
-                    existing.getCallCode().equals(visit.getCallCode())
+                    !existing.getId().equals(visit.getId())
+                            && existing.getCallCode().equals(visit.getCallCode())
                             && existing.getArrivedAt().toLocalDate().equals(visit.getArrivedAt().toLocalDate()));
             if (duplicate) {
                 throw new org.springframework.dao.DataIntegrityViolationException("duplicate call code");
             }
+            savedVisits.removeIf(existing -> existing.getId().equals(visit.getId()));
             savedVisits.add(visit);
             return visit;
         }
@@ -98,6 +100,14 @@ class VisitServiceTest {
                     .filter(visit -> visit.getCallCode().equals(callCode))
                     .filter(visit -> visit.getArrivedAt().toLocalDate().equals(date))
                     .findFirst();
+        }
+
+        @Override
+        public List<String> findCallCodesByDate(LocalDate date) {
+            return savedVisits.stream()
+                    .filter(visit -> visit.getArrivedAt().toLocalDate().equals(date))
+                    .map(Visit::getCallCode)
+                    .toList();
         }
 
         @Override
@@ -221,5 +231,39 @@ class VisitServiceTest {
                 .containsExactly("006", "005", "004", "003", "002");
         assertThat(panel).extracting(CalledPanelList::room).containsOnly("Clínico Geral");
         assertThat(panel.get(0).patientName()).isEqualTo("Paciente 6");
+    }
+
+    @Test
+    void shouldCompleteAnIssuedTicketKeepingItsCodeAndArrivalTime() {
+        Visit ticket = inMemoryVisitRepository.save(
+                Visit.issueTicket(clinicoGeral.id(), "010", java.time.LocalDateTime.now().minusMinutes(20)));
+
+        VisitDetails details = visitService.create(
+                new CheckInVisitCommand("010", "888.888.888-88", "Flávia Neri", 33, "F", "ORT"));
+
+        assertThat(savedVisits).hasSize(1);
+        assertThat(details.visit().getId()).isEqualTo(ticket.getId());
+        assertThat(details.visit().getStatus()).isEqualTo(VisitStatus.WAITING);
+        assertThat(details.visit().getArrivedAt()).isEqualTo(ticket.getArrivedAt());
+        assertThat(details.visit().getServiceTypeId()).isEqualTo(ortopedia.id());
+        assertThat(details.patientName()).isEqualTo("Flávia Neri");
+    }
+
+    @Test
+    void shouldNotFindAnIssuedTicketByCodeUntilItIsRegistered() {
+        inMemoryVisitRepository.save(
+                Visit.issueTicket(clinicoGeral.id(), "011", java.time.LocalDateTime.now()));
+
+        assertThrows(VisitNotFoundException.class, () -> visitService.findByCallCode("011"));
+    }
+
+    @Test
+    void shouldListIssuedTicketsAndKeepThemOffThePanel() {
+        inMemoryVisitRepository.save(
+                Visit.issueTicket(clinicoGeral.id(), "012", java.time.LocalDateTime.now()));
+
+        assertThat(visitService.list()).singleElement()
+                .satisfies(details -> assertThat(details.patientName()).isNull());
+        assertThat(visitService.panel()).isEmpty();
     }
 }

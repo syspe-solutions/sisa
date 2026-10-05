@@ -15,6 +15,8 @@ public interface VisitRepository {
 
     Optional<Visit> findByCallCodeAndDate(String callCode, LocalDate date);
 
+    List<String> findCallCodesByDate(LocalDate date);
+
     List<Visit> findAll();
 
     List<Visit> findMostRecent(int limit);
