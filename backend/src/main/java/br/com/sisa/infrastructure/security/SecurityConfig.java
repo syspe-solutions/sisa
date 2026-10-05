@@ -3,13 +3,13 @@ package br.com.sisa.infrastructure.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 
+import br.com.sisa.adapters.inbound.controller.v1.ApiV1;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
@@ -37,8 +37,8 @@ public class SecurityConfig {
                         // token to every call and a route guard, plus real RBAC data (the
                         // roles/hierarchies/sectors tables are still empty). Follow-up.
                         .requestMatchers(
-                                "/api/v1/receptions/**", "/api/v1/triages/**", "/api/v1/service-types/**",
-                                "/api/v1/calleds/**")
+                                ApiV1.PREFIX + "/receptions/**", ApiV1.PREFIX + "/triages/**",
+                                ApiV1.PREFIX + "/service-types/**", ApiV1.PREFIX + "/calleds/**")
                         .permitAll()
                         .anyRequest()
                         .authenticated())

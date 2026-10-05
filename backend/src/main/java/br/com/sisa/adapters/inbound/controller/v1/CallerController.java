@@ -1,4 +1,4 @@
-package br.com.sisa.adapters.inbound.controller;
+package br.com.sisa.adapters.inbound.controller.v1;
 
 import java.io.IOException;
 import java.util.List;
@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import br.com.sisa.adapters.inbound.dto.CalledResponse;
-import br.com.sisa.adapters.inbound.mappers.ReceptionWebMapper;
+import br.com.sisa.adapters.inbound.dto.v1.CalledResponse;
+import br.com.sisa.adapters.inbound.mappers.v1.ReceptionWebMapper;
 import br.com.sisa.application.ports.out.CalledPanelPublisher;
 import br.com.sisa.application.usecases.caller.CallUseCase;
 import br.com.sisa.application.usecases.reception.CalledPanelList;

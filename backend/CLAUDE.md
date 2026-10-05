@@ -20,9 +20,9 @@ br.com.sisa/
 │   └── services/            use case implementations (@Service), depend only on ports
 ├── adapters/
 │   ├── inbound/
-│   │   ├── controller/      REST controllers (driving adapter)
-│   │   ├── dto/             request/response DTOs
-│   │   └── mappers/         DTO <-> command/domain mappers
+│   │   ├── controller/v{n}/ REST controllers (driving adapter), nested by API version
+│   │   ├── dto/v{n}/        request/response DTOs, nested by API version
+│   │   └── mappers/v{n}/    DTO <-> command/domain mappers, nested by API version
 │   └── outbound/<module>/   JPA entities, Spring Data repository, persistence adapter + mapper (driven adapter)
 └── infrastructure/
     └── config/              cross-cutting Spring configuration (CORS, global exception handling, ...)
@@ -42,8 +42,10 @@ Reference implementation: `triage` (see `TriageController`, `TriageService`, `Tr
 
 ## API versioning
 
-- Routes are prefixed with the version in the URL: `/api/v{n}/...` (e.g. `/api/v1/triagens`).
-- `adapters/inbound/controller/` is currently flat (not nested by version). If a resource needs a breaking change, introduce a new controller/DTO pair for the new version instead of mutating the existing one; the old version keeps working until explicitly retired.
+- Routes are prefixed with the version in the URL: `/api/v{n}/...` (e.g. `/api/v1/triagens`). Each version's prefix is held in a `public final class ApiV{n}` (e.g. `ApiV1.PREFIX = "/api/v1"`) colocated in `adapters/inbound/controller/v{n}/`; controllers reference it in `@RequestMapping` instead of hardcoding the literal, and any other layer that needs to match on it (e.g. `SecurityConfig`) imports the constant rather than duplicating the string.
+- Versioning is folder structure **within each technical type**, not a top-level split: `controller/v1`, `dto/v1`, `mappers/v1` — not `v1/controller`, `v1/dto`, `v1/mappers`. This keeps the primary split of `adapters/inbound/` by type (controller/dto/mappers, per the dependency rule above), with version as a secondary axis inside each.
+  - Reason: a breaking change is expected to land on **one resource at a time** (see below), not the whole API at once. With type-first nesting, the bulk of controllers/DTOs stay in `v1` and only the ones that broke gain a `v2` sibling next to them. Version-first nesting (`v2/controller/`, `v2/dto/`, ...) would leave the new version's folders mostly empty except for the one resource that changed.
+- If a resource needs a breaking change, introduce a new controller/DTO pair under the new version's package (e.g. `controller/v2/TriageController.java`, `dto/v2/TriageResponse.java`) instead of mutating the existing one; the old version keeps working until explicitly retired.
 
 ## Naming conventions
 

@@ -67,9 +67,11 @@ Diferente do lado outbound, aqui as classes precisam ser **públicas**, pois `co
 
 | Elemento | Papel | Exemplo |
 |---|---|---|
-| `controller/` | Controllers REST — recebem HTTP, chamam os input ports (`usecases/`) | `TriageController` (`/api/v1/triages`), `ReceptionController` (`/api/v1/receptions`), `ServiceTypeController` (`/api/v1/service-types`) |
-| `dto/` | Request/response da API — o contrato HTTP, independente do domínio | `CreateTriageRequest`, `TriageResponse`, `CreateReceptionRequest`, `VisitResponse` |
-| `mappers/` | Tradução DTO ↔ Command/domínio | `TriageWebMapper` (`toCommand`, `toResponse`), `ReceptionWebMapper` |
+| `controller/v{n}/` | Controllers REST — recebem HTTP, chamam os input ports (`usecases/`) | `TriageController` (`/api/v1/triages`), `ReceptionController` (`/api/v1/receptions`), `ServiceTypeController` (`/api/v1/service-types`) |
+| `dto/v{n}/` | Request/response da API — o contrato HTTP, independente do domínio | `CreateTriageRequest`, `TriageResponse`, `CreateReceptionRequest`, `VisitResponse` |
+| `mappers/v{n}/` | Tradução DTO ↔ Command/domínio | `TriageWebMapper` (`toCommand`, `toResponse`), `ReceptionWebMapper` |
+
+Cada tipo (`controller/`, `dto/`, `mappers/`) tem uma subpasta por versão de API — ver [versionamento-api.md](./versionamento-api.md).
 
 O controller nunca manipula entidade JPA nem conhece `adapters/outbound/`; ele só conversa com `usecases/` e `domain/` (o tipo de retorno).
 
@@ -108,8 +110,7 @@ infrastructure    → cross-cutting, referenciado pelo Spring, não pelas outras
 
 ## Versionamento de API
 
-- Rotas prefixadas com versão na URL: `/api/v{n}/...` (ex.: `/api/v1/triages`).
-- `adapters/inbound/controller/` é atualmente plano (sem subpastas por versão). Uma mudança quebra-compatibilidade ganha um novo par controller/DTO para a nova versão; a versão antiga continua funcionando até ser explicitamente descontinuada.
+Documentado separadamente em [versionamento-api.md](./versionamento-api.md): tipo de implementação (URI path versioning), o prefixo centralizado (`ApiV{n}.PREFIX`) e a estrutura de pastas por versão dentro de `adapters/inbound/`.
 
 ## Testes por camada
 

@@ -1,4 +1,4 @@
-package br.com.sisa.adapters.inbound.controller;
+package br.com.sisa.adapters.inbound.controller.v1;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;

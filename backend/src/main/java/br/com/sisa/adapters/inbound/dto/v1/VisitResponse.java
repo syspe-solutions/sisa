@@ -1,4 +1,4 @@
-package br.com.sisa.adapters.inbound.dto;
+package br.com.sisa.adapters.inbound.dto.v1;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

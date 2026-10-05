@@ -1,9 +1,9 @@
-package br.com.sisa.adapters.inbound.mappers;
+package br.com.sisa.adapters.inbound.mappers.v1;
 
-import br.com.sisa.adapters.inbound.dto.CalledResponse;
-import br.com.sisa.adapters.inbound.dto.CreateReceptionRequest;
-import br.com.sisa.adapters.inbound.dto.ServiceTypeResponse;
-import br.com.sisa.adapters.inbound.dto.VisitResponse;
+import br.com.sisa.adapters.inbound.dto.v1.CalledResponse;
+import br.com.sisa.adapters.inbound.dto.v1.CreateReceptionRequest;
+import br.com.sisa.adapters.inbound.dto.v1.ServiceTypeResponse;
+import br.com.sisa.adapters.inbound.dto.v1.VisitResponse;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
 import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;

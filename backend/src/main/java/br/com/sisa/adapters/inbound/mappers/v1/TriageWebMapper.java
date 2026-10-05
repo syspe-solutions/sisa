@@ -1,7 +1,7 @@
-package br.com.sisa.adapters.inbound.mappers;
+package br.com.sisa.adapters.inbound.mappers.v1;
 
-import br.com.sisa.adapters.inbound.dto.CreateTriageRequest;
-import br.com.sisa.adapters.inbound.dto.TriageResponse;
+import br.com.sisa.adapters.inbound.dto.v1.CreateTriageRequest;
+import br.com.sisa.adapters.inbound.dto.v1.TriageResponse;
 import br.com.sisa.application.usecases.triage.commands.CreateTriageCommand;
 import br.com.sisa.domain.triage.Triage;
 

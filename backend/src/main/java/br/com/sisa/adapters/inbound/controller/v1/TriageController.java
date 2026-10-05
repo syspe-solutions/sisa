@@ -1,4 +1,4 @@
-package br.com.sisa.adapters.inbound.controller;
+package br.com.sisa.adapters.inbound.controller.v1;
 
 import java.net.URI;
 import java.util.List;
@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.sisa.adapters.inbound.dto.CreateTriageRequest;
-import br.com.sisa.adapters.inbound.dto.TriageResponse;
-import br.com.sisa.adapters.inbound.mappers.TriageWebMapper;
+import br.com.sisa.adapters.inbound.dto.v1.CreateTriageRequest;
+import br.com.sisa.adapters.inbound.dto.v1.TriageResponse;
+import br.com.sisa.adapters.inbound.mappers.v1.TriageWebMapper;
 import br.com.sisa.application.usecases.triage.CreateTriageUseCase;
 import br.com.sisa.application.usecases.triage.FindTriageUseCase;
 import br.com.sisa.application.usecases.triage.ListTriagesUseCase;
@@ -23,7 +23,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/v1/triages")
+@RequestMapping(ApiV1.PREFIX + "/triages")
 @RequiredArgsConstructor
 public class TriageController {
 
@@ -35,7 +35,7 @@ public class TriageController {
     public ResponseEntity<TriageResponse> create(@Valid @RequestBody CreateTriageRequest request) {
         Triage triage = createTriageUseCase.create(TriageWebMapper.toCommand(request));
         return ResponseEntity
-                .created(URI.create("/api/v1/triages/" + triage.getId()))
+                .created(URI.create(ApiV1.PREFIX + "/triages/" + triage.getId()))
                 .body(TriageWebMapper.toResponse(triage));
     }
 

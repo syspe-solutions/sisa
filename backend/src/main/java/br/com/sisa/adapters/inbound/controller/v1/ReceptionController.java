@@ -1,4 +1,4 @@
-package br.com.sisa.adapters.inbound.controller;
+package br.com.sisa.adapters.inbound.controller.v1;
 
 import java.net.URI;
 import java.util.List;
@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.sisa.adapters.inbound.dto.CreateReceptionRequest;
-import br.com.sisa.adapters.inbound.dto.VisitResponse;
-import br.com.sisa.adapters.inbound.mappers.ReceptionWebMapper;
+import br.com.sisa.adapters.inbound.dto.v1.CreateReceptionRequest;
+import br.com.sisa.adapters.inbound.dto.v1.VisitResponse;
+import br.com.sisa.adapters.inbound.mappers.v1.ReceptionWebMapper;
 import br.com.sisa.application.usecases.reception.CreateVisitUseCase;
 import br.com.sisa.application.usecases.reception.FindVisitUseCase;
 import br.com.sisa.application.usecases.reception.ListVisitsUseCase;
@@ -23,7 +23,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/v1/receptions")
+@RequestMapping(ApiV1.PREFIX + "/receptions")
 @RequiredArgsConstructor
 public class ReceptionController {
 
@@ -35,7 +35,7 @@ public class ReceptionController {
     public ResponseEntity<VisitResponse> create(@Valid @RequestBody CreateReceptionRequest request) {
         VisitDetails details = createVisitUseCase.create(ReceptionWebMapper.toCommand(request));
         return ResponseEntity
-                .created(URI.create("/api/v1/receptions/" + details.visit().getId()))
+                .created(URI.create(ApiV1.PREFIX + "/receptions/" + details.visit().getId()))
                 .body(ReceptionWebMapper.toResponse(details));
     }
 

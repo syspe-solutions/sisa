@@ -1,4 +1,4 @@
-package br.com.sisa.adapters.inbound.dto;
+package br.com.sisa.adapters.inbound.dto.v1;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
