@@ -25,3 +25,11 @@ body {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+// Printed pages (e.g. the totem ticket) must not carry the app chrome.
+@media print {
+  .global-nav,
+  app-toast-host {
+    display: none !important;
+  }
+}

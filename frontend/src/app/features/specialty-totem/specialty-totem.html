@@ -1,8 +1,51 @@
-<div class="grid">
-  @for (quadrant of quadrants; track quadrant.label) {
-    <button type="button" class="quadrant">
-      <app-icon [name]="quadrant.icon" />
-      <span class="quadrant-label">{{ quadrant.label }}</span>
+<div class="screen">
+  @if (ticket(); as t) {
+    <button type="button" class="confirmation" (click)="reset()">
+      <span class="confirmation-title">Retire sua ficha</span>
+      <span class="confirmation-code mono">{{ t.code }}</span>
+      <span class="confirmation-service">{{ t.serviceTypeName }}</span>
+      <span class="confirmation-hint">
+        Dirija-se à recepção com a ficha e aguarde ser chamado(a) no painel.
+      </span>
+      <span class="confirmation-reset">Toque para nova ficha</span>
     </button>
+  } @else if (loading()) {
+    <p class="status">Carregando…</p>
+  } @else {
+    <div class="grid">
+      @for (serviceType of serviceTypes(); track serviceType.id) {
+        <button
+          type="button"
+          class="quadrant"
+          [disabled]="issuing()"
+          (click)="issue(serviceType)"
+        >
+          <app-icon [name]="iconFor(serviceType)" />
+          <span class="quadrant-label">{{ serviceType.name }}</span>
+        </button>
+      }
+    </div>
+    @if (error(); as message) {
+      <div class="error-banner" role="alert">
+        <span>{{ message }}</span>
+        @if (!serviceTypes().length) {
+          <button type="button" (click)="loadServiceTypes()">Tentar novamente</button>
+        }
+      </div>
+    }
   }
 </div>
+
+<!-- Printed ticket: hidden on screen, the only thing visible when printing (80 mm thermal paper). -->
+@if (ticket(); as t) {
+  <article class="ticket-sheet">
+    <h1>SISA</h1>
+    <p class="sheet-label">Senha</p>
+    <p class="sheet-code">{{ t.code }}</p>
+    <p class="sheet-service">{{ t.serviceTypeName }}</p>
+    <p class="sheet-time">{{ t.issuedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+    <p class="sheet-hint">
+      Dirija-se à recepção com esta ficha para o cadastro e aguarde ser chamado(a) no painel.
+    </p>
+  </article>
+}
