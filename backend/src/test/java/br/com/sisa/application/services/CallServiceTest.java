@@ -52,6 +52,12 @@ class CallServiceTest {
         }
 
         @Override
+        public br.com.sisa.application.common.PageResult<Patient> search(String query, int page, int size) {
+            return new br.com.sisa.application.common.PageResult<>(List.copyOf(patients), page, size,
+                    patients.size());
+        }
+
+        @Override
         public Optional<Patient> findByCpf(String cpf) {
             return patients.stream().filter(patient -> patient.getCpf().equals(cpf)).findFirst();
         }
@@ -66,6 +72,15 @@ class CallServiceTest {
         @Override
         public Optional<ServiceType> findByCode(String code) {
             return Optional.of(clinicoGeral).filter(serviceType -> serviceType.code().equals(code));
+        }
+
+        @Override
+        public ServiceType save(ServiceType serviceType) {
+            return serviceType;
+        }
+
+        @Override
+        public void deleteById(UUID id) {
         }
 
         @Override
@@ -121,6 +136,11 @@ class CallServiceTest {
                     .filter(visit -> visit.getArrivedAt().toLocalDate().equals(date))
                     .map(Visit::getCallCode)
                     .toList();
+        }
+
+        @Override
+        public List<Visit> findByPatientId(UUID patientId) {
+            return visits.stream().filter(visit -> patientId.equals(visit.getPatientId())).toList();
         }
 
         @Override

@@ -51,6 +51,13 @@ class VisitPersistenceAdapter implements VisitRepository {
     }
 
     @Override
+    public List<Visit> findByPatientId(UUID patientId) {
+        return visitJpaRepository.findByPatientIdOrderByArrivedAtDesc(patientId).stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public List<Visit> findMostRecent(int limit) {
         return visitJpaRepository.findAllByOrderByArrivedAtDesc(PageRequest.of(0, limit)).stream()
                 .map(VisitPersistenceMapper::toDomain)

@@ -32,4 +32,17 @@ class ServiceTypePersistenceAdapter implements ServiceTypeRepository {
                 .map(ServiceTypePersistenceMapper::toDomain)
                 .toList();
     }
+
+    @Override
+    public ServiceType save(ServiceType serviceType) {
+        return ServiceTypePersistenceMapper.toDomain(
+                serviceTypeJpaRepository.save(ServiceTypePersistenceMapper.toEntity(serviceType)));
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        // flush so a foreign-key violation surfaces here instead of at commit time
+        serviceTypeJpaRepository.deleteById(id);
+        serviceTypeJpaRepository.flush();
+    }
 }

@@ -8,7 +8,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import br.com.sisa.domain.exception.ConflictException;
 import br.com.sisa.domain.exception.ResourceNotFoundException;
+import br.com.sisa.domain.patient.InvalidCpfException;
 import br.com.sisa.domain.reception.DuplicateCallCodeException;
 import br.com.sisa.domain.reception.TicketLimitReachedException;
 
@@ -31,6 +33,18 @@ class GlobalExceptionHandler {
     ResponseEntity<ApiErrorResponse> handleTicketLimitReached(TicketLimitReachedException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    ResponseEntity<ApiErrorResponse> handleConflict(ConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidCpfException.class)
+    ResponseEntity<ApiErrorResponse> handleInvalidCpf(InvalidCpfException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Invalid data", ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -58,6 +58,11 @@ class TicketServiceTest {
         }
 
         @Override
+        public List<Visit> findByPatientId(UUID patientId) {
+            return visits.stream().filter(visit -> patientId.equals(visit.getPatientId())).toList();
+        }
+
+        @Override
         public List<Visit> findAll() {
             return List.copyOf(visits);
         }
@@ -87,6 +92,15 @@ class TicketServiceTest {
         @Override
         public Optional<ServiceType> findByCode(String code) {
             return Optional.of(clinicoGeral).filter(type -> type.code().equals(code));
+        }
+
+        @Override
+        public ServiceType save(ServiceType serviceType) {
+            return serviceType;
+        }
+
+        @Override
+        public void deleteById(UUID id) {
         }
 
         @Override

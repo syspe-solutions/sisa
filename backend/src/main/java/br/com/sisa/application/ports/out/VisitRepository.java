@@ -19,6 +19,8 @@ public interface VisitRepository {
 
     List<Visit> findAll();
 
+    List<Visit> findByPatientId(UUID patientId);
+
     List<Visit> findMostRecent(int limit);
 
     List<Visit> findWaitingByServiceType(UUID serviceTypeId);

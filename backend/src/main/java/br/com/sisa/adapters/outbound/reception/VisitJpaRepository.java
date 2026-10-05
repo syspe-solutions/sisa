@@ -20,6 +20,8 @@ interface VisitJpaRepository extends JpaRepository<VisitJpaEntity, UUID> {
     @Query("select v.callCode from VisitJpaEntity v where v.arrivedAt >= :start and v.arrivedAt < :end")
     List<String> findCallCodesBetween(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
+    List<VisitJpaEntity> findByPatientIdOrderByArrivedAtDesc(UUID patientId);
+
     List<VisitJpaEntity> findAllByOrderByArrivedAtDesc(Pageable pageable);
 
     List<VisitJpaEntity> findByServiceTypeIdAndStatusOrderByArrivedAtAsc(UUID serviceTypeId, VisitStatus status);

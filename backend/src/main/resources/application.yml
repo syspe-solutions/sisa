@@ -29,3 +29,9 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+sisa:
+  security:
+    # Comma-separated emails that receive the admin role when they sign in — use it to bootstrap
+    # the first administrator, who then manages every other account through /api/v1/users.
+    bootstrap-admin-emails: ${SISA_BOOTSTRAP_ADMIN_EMAILS:}

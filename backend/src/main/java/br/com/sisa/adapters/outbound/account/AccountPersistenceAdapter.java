@@ -1,8 +1,6 @@
 package br.com.sisa.adapters.outbound.account;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -16,8 +14,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class AccountPersistenceAdapter implements AccountRepository {
 
+    private static final String ADMIN_HIERARCHY_SLUG = "admin";
+
     private final UserJpaRepository userJpaRepository;
     private final UserRoleJpaRepository userRoleJpaRepository;
+    private final RoleJpaRepository roleJpaRepository;
 
     @Override
     @Transactional
@@ -25,18 +26,37 @@ class AccountPersistenceAdapter implements AccountRepository {
         UserJpaEntity user = userJpaRepository
                 .findByEmailIgnoreCase(email)
                 .orElseGet(() -> userJpaRepository.save(
-                        new UserJpaEntity(UUID.randomUUID(), null, null, name, email)));
+                        new UserJpaEntity(UUID.randomUUID(), null, name, email, null, true)));
 
-        return AuthenticatedUser.of(user.getId(), user.getEmail(), user.getName(), rolesOf(user.getId()));
+        return toAuthenticatedUser(user);
     }
 
-    private List<String> rolesOf(UUID userId) {
-        List<String> slugs = new ArrayList<>();
-        for (UserRoleJpaEntity userRole : userRoleJpaRepository.findById_UserId(userId)) {
-            RoleJpaEntity role = userRole.getRole();
-            if (role.getHierarchy() != null) slugs.add(role.getHierarchy().getSlug());
-            if (role.getSector() != null) slugs.add(role.getSector().getSlug());
+    @Override
+    @Transactional
+    public AuthenticatedUser promoteToAdmin(UUID userId) {
+        UserJpaEntity user = userJpaRepository.findById(userId).orElseThrow();
+        RoleJpaEntity adminRole = roleJpaRepository.findFirstByHierarchy_Slug(ADMIN_HIERARCHY_SLUG)
+                .orElseThrow(() -> new IllegalStateException("Admin role missing from the RBAC catalog"));
+
+        boolean alreadyAdmin = userRoleJpaRepository.findById_UserId(userId).stream()
+                .anyMatch(userRole -> userRole.getRole().getId().equals(adminRole.getId()));
+        if (!alreadyAdmin) {
+            userRoleJpaRepository.save(
+                    new UserRoleJpaEntity(new UserRoleId(userId, adminRole.getId()), adminRole, user));
         }
-        return slugs.stream().filter(Objects::nonNull).toList();
+        return toAuthenticatedUser(user);
+    }
+
+    private AuthenticatedUser toAuthenticatedUser(UserJpaEntity user) {
+        return AuthenticatedUser.of(
+                user.getId(), user.getEmail(), user.getName(), user.getLicenseNumber(), user.isActive(),
+                authoritiesOf(user.getId()));
+    }
+
+    private List<String> authoritiesOf(UUID userId) {
+        return userRoleJpaRepository.findById_UserId(userId).stream()
+                .flatMap(userRole -> AccountPersistenceMapper.authoritiesOf(userRole.getRole()).stream())
+                .distinct()
+                .toList();
     }
 }

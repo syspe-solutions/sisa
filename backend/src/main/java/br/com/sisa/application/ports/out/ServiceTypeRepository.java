@@ -13,4 +13,8 @@ public interface ServiceTypeRepository {
     Optional<ServiceType> findByCode(String code);
 
     List<ServiceType> findAll();
+
+    ServiceType save(ServiceType serviceType);
+
+    void deleteById(UUID id);
 }

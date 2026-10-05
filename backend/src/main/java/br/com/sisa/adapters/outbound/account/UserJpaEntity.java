@@ -19,7 +19,8 @@ class UserJpaEntity {
     @Id
     private UUID id;
     private String cpf;
-    private String password;
     private String name;
     private String email;
+    private String licenseNumber;
+    private boolean active;
 }

@@ -1,10 +1,13 @@
 package br.com.sisa.infrastructure.security;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -12,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 import br.com.sisa.application.ports.out.AccountRepository;
 import br.com.sisa.domain.account.AuthenticatedUser;
-import lombok.RequiredArgsConstructor;
+import br.com.sisa.domain.account.Role;
 
 /**
  * Turns a validated Auth0 token into an {@link Auth0AuthenticationToken},
@@ -27,10 +30,24 @@ import lombok.RequiredArgsConstructor;
  * if a second client needs to call this API.
  */
 @Component
-@RequiredArgsConstructor
 class Auth0JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
     private final AccountRepository accountRepository;
+    private final Set<String> bootstrapAdminEmails;
+
+    /**
+     * @param bootstrapAdminEmails emails granted the admin role on sign-in, so the very first
+     *     administrator (who can then manage everyone else) does not need a manual database edit
+     */
+    Auth0JwtAuthenticationConverter(
+            AccountRepository accountRepository,
+            @Value("${sisa.security.bootstrap-admin-emails:}") List<String> bootstrapAdminEmails) {
+        this.accountRepository = accountRepository;
+        this.bootstrapAdminEmails = bootstrapAdminEmails.stream()
+                .map(email -> email.trim().toLowerCase())
+                .filter(email -> !email.isEmpty())
+                .collect(Collectors.toSet());
+    }
 
     @Override
     public Auth0AuthenticationToken convert(Jwt jwt) {
@@ -38,6 +55,14 @@ class Auth0JwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenti
         String name = jwt.getClaimAsString("name");
 
         AuthenticatedUser user = accountRepository.findOrCreateByEmail(email, name);
+
+        boolean bootstrapAdmin = email != null && bootstrapAdminEmails.contains(email.toLowerCase());
+        if (bootstrapAdmin && !user.getRoles().contains(Role.ADMIN_AUTHORITY)) {
+            user = accountRepository.promoteToAdmin(user.getId());
+        }
+        if (!user.isActive()) {
+            throw new DisabledException("User account is deactivated");
+        }
 
         List<GrantedAuthority> authorities =
                 user.getRoles().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList());

@@ -20,6 +20,7 @@ import br.com.sisa.application.usecases.reception.FindVisitUseCase;
 import br.com.sisa.application.usecases.reception.ListVisitsUseCase;
 import br.com.sisa.application.usecases.reception.VisitDetails;
 import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
+import br.com.sisa.domain.patient.Cpf;
 import br.com.sisa.domain.patient.Patient;
 import br.com.sisa.domain.reception.DuplicateCallCodeException;
 import br.com.sisa.domain.reception.ServiceType;
@@ -95,9 +96,10 @@ public class VisitService
     }
 
     private Patient findOrRegisterPatient(CheckInVisitCommand command) {
-        return patientRepository.findByCpf(command.cpf())
+        String cpf = Cpf.normalize(command.cpf());
+        return patientRepository.findByCpf(cpf)
                 .orElseGet(() -> patientRepository.save(
-                        Patient.register(command.cpf(), command.patientName(), command.age(), command.sex())));
+                        Patient.register(cpf, command.patientName(), command.age(), command.sex())));
     }
 
     private Optional<Visit> issuedTicket(String code, LocalDate date) {

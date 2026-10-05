@@ -34,6 +34,16 @@ public class Patient {
                 .build();
     }
 
+    public Patient update(String cpf, String patientName, Integer age, String sex) {
+        return Patient.builder()
+                .id(id)
+                .cpf(cpf)
+                .patientName(patientName)
+                .age(age)
+                .sex(sex)
+                .build();
+    }
+
     public static Patient restore(UUID id, String cpf, String patientName, Integer age, String sex) {
         return Patient.builder()
                 .id(id)

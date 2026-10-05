@@ -14,6 +14,6 @@ public class MeController {
 
     @GetMapping
     public MeResponse me(@AuthenticationPrincipal AuthenticatedUser user) {
-        return new MeResponse(user.getId(), user.getEmail(), user.getName(), user.getRoles());
+        return new MeResponse(user.getId(), user.getEmail(), user.getName(), user.getLicenseNumber(), user.getRoles());
     }
 }
