@@ -27,6 +27,11 @@ export interface ServiceTypeResponse {
   name: string;
 }
 
+export interface CreateServiceTypeRequest {
+  code: string;
+  name: string;
+}
+
 export interface ApiErrorResponse {
   timestamp: string;
   status: number;

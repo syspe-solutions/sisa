@@ -1,0 +1,16 @@
+<span class="summary">
+  {{ totalElements() }} {{ totalElements() === 1 ? 'registro' : 'registros' }}
+</span>
+@if (totalPages() > 1) {
+  <nav class="controls" aria-label="Paginação">
+    <button type="button" class="btn btn-icon" [disabled]="!hasPrevious()" (click)="pageChange.emit(page() - 1)"
+      aria-label="Página anterior">
+      <app-icon name="chevron_left" />
+    </button>
+    <span class="position">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+    <button type="button" class="btn btn-icon" [disabled]="!hasNext()" (click)="pageChange.emit(page() + 1)"
+      aria-label="Próxima página">
+      <app-icon name="chevron_right" />
+    </button>
+  </nav>
+}

@@ -3,7 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { CreateReceptionRequest, ServiceTypeResponse, VisitResponse } from './reception-api.types';
+import {
+  CreateReceptionRequest,
+  CreateServiceTypeRequest,
+  ServiceTypeResponse,
+  VisitResponse,
+} from './reception-api.types';
 
 @Injectable({ providedIn: 'root' })
 export class ReceptionApi {
@@ -34,5 +39,17 @@ export class ServiceTypeApi {
 
   list(): Observable<ServiceTypeResponse[]> {
     return this.http.get<ServiceTypeResponse[]>(this.baseUrl);
+  }
+
+  create(request: CreateServiceTypeRequest): Observable<ServiceTypeResponse> {
+    return this.http.post<ServiceTypeResponse>(this.baseUrl, request);
+  }
+
+  rename(id: string, name: string): Observable<ServiceTypeResponse> {
+    return this.http.put<ServiceTypeResponse>(`${this.baseUrl}/${id}`, { name });
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

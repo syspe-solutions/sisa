@@ -2,6 +2,13 @@
   <nav class="global-nav">
     <a routerLink="/recepcao" routerLinkActive="active">Recepção</a>
     <a routerLink="/triagem" routerLinkActive="active">Triagem</a>
+    @if (canSeePatients()) {
+      <a routerLink="/pacientes" routerLinkActive="active">Pacientes</a>
+    }
+    @if (isAdmin()) {
+      <a routerLink="/usuarios" routerLinkActive="active">Usuários</a>
+      <a routerLink="/atendimentos" routerLinkActive="active">Atendimentos</a>
+    }
   </nav>
 }
 
