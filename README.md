@@ -61,6 +61,21 @@ Prefixo `/api/v1`.
 | `GET` | `/calleds/panel` | Stream SSE do painel de chamadas |
 | `GET` | `/me` | Usuário autenticado e seus papéis |
 
+Rotas de gestão — exigem login (token Auth0) e papel:
+
+| Método | Rota | Papel | Descrição |
+|--------|------|-------|-----------|
+| `GET` | `/patients?query=&page=&size=` | admin, recepcao, enfermagem, medicina | Busca pacientes por nome ou CPF, paginado |
+| `GET` | `/patients/{id}`, `/patients/by-cpf/{cpf}`, `/patients/{id}/visits` | idem | Consulta paciente e histórico de fichas |
+| `POST` `PUT` | `/patients`, `/patients/{id}` | idem | Cadastra e edita paciente (CPF único, aceito com ou sem pontuação) |
+| `GET` | `/users?query=&active=&page=&size=`, `/users/{id}` | admin | Lista e consulta usuários |
+| `POST` `PUT` | `/users`, `/users/{id}` | admin | Pré-cadastra e edita usuário e papéis (login continua no Auth0) |
+| `POST` | `/users/{id}/activate`, `/users/{id}/deactivate` | admin | Ativa e desativa a conta |
+| `GET` | `/roles` | admin | Catálogo de papéis |
+| `POST` `PUT` `DELETE` | `/service-types`, `/service-types/{id}` | admin | Gerencia tipos de atendimento (`GET` segue público) |
+
+O primeiro administrador vem da variável `SISA_BOOTSTRAP_ADMIN_EMAILS` (e-mails separados por vírgula): quem entrar com um desses e-mails recebe o papel `admin` e passa a gerir as demais contas.
+
 ## Como rodar
 
 Pré-requisitos: Docker e Docker Compose. Para rodar fora de container: Java 21 e Node.js 22+ com pnpm.
