@@ -12,10 +12,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import br.com.sisa.infrastructure.security.SecurityConfig;
+import br.com.sisa.application.ports.out.AccountRepository;
 import br.com.sisa.application.usecases.triage.CreateTriageUseCase;
 import br.com.sisa.application.usecases.triage.FindTriageUseCase;
 import br.com.sisa.application.usecases.triage.ListTriagesUseCase;
@@ -24,7 +29,18 @@ import br.com.sisa.domain.triage.TriageColor;
 import br.com.sisa.domain.triage.TriageNotFoundException;
 
 @WebMvcTest(TriageController.class)
+@Import(SecurityConfig.class)
 class TriageControllerTest {
+
+    // Pulled in by the security slice (Auth0JwtAuthenticationConverter); not exercised here.
+    @MockitoBean
+    private AccountRepository accountRepository;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private CorsConfigurationSource corsConfigurationSource;
 
     @Autowired
     private MockMvc mockMvc;
