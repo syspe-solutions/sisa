@@ -13,6 +13,26 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
   text-align: center;
+  // Slow pulse (~0.8 Hz, well under the 3 Hz photosensitivity limit) to catch the eye.
+  animation: spotlight-flash 1.2s ease-in-out infinite;
+}
+
+@keyframes spotlight-flash {
+  0%,
+  100% {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  50% {
+    background: var(--color-surface);
+    color: var(--color-primary-dark);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight {
+    animation: none;
+  }
 }
 
 .spotlight-label {
@@ -90,4 +110,19 @@
   .quadrant-label {
     color: var(--color-text-faint);
   }
+}
+
+.sound-prompt {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.85;
 }

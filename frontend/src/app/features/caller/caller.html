@@ -19,3 +19,7 @@
     }
   </div>
 }
+
+@if (!soundOn()) {
+  <button type="button" class="sound-prompt" (click)="unlockSound()">🔔 Ativar som</button>
+}
