@@ -1,25 +1,14 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { readEnvFile } from './read-env.mjs';
+
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
-const envPath = `${rootDir}.env`;
 const outputPath = `${rootDir}src/environments/environment.ts`;
 
-function readEnvFile(path) {
-  if (!existsSync(path)) return {};
-  return Object.fromEntries(
-    readFileSync(path, 'utf-8')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith('#'))
-      .map((line) => {
-        const [key, ...rest] = line.split('=');
-        return [key.trim(), rest.join('=').trim()];
-      }),
-  );
-}
-
-const { API_URL = '/api/v1' } = readEnvFile(envPath);
+// The browser talks to the API on its own origin (dev-server proxy locally, nginx in Docker),
+// which is what lets the HttpOnly session cookie and the CSRF cookie work without CORS.
+const { API_URL = '/api/v1' } = readEnvFile(`${rootDir}.env`);
 
 writeFileSync(
   outputPath,

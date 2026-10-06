@@ -11,7 +11,8 @@
     "prewatch": "npm run env",
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run env",
-    "test": "ng test"
+    "test": "ng test",
+    "check:arch": "node scripts/check-architecture.mjs"
   },
   "private": true,
   "packageManager": "pnpm@11.20.0",
@@ -22,7 +23,6 @@
     "@angular/forms": "^22.1.0",
     "@angular/platform-browser": "^22.1.0",
     "@angular/router": "^22.1.0",
-    "@auth0/auth0-angular": "~2.11.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
