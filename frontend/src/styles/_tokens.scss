@@ -1,0 +1,64 @@
+// Design tokens for the SISA visual identity — plain CSS custom properties, no theming
+// engine involved. Change the palette here and the whole app follows.
+//
+// The app is predominantly white with light neutrals; blue is reserved for actions, the active
+// menu entry and a few accents, so it stands out when it appears.
+:root {
+  // Brand blue
+  --color-primary: #2065c5;
+  --color-primary-dark: #0a50b6;
+  --color-primary-soft: #eaf1fb;
+  --color-primary-line: #c6d9f1;
+  --color-on-primary: #ffffff;
+
+  // Surfaces and text — white and cool, light neutrals (all text pairs meet WCAG AA).
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-subtle: #f6f8fb; // sunken areas: table headers, panels inside cards
+  --color-hover: #f1f5fa;
+  --color-text: #16202f;
+  --color-text-muted: #435064;
+  --color-text-faint: #667386;
+  --color-border: #dbe2ec;
+  --color-border-subtle: #e9eef5;
+
+  // Sidebar — a bluish white a touch darker than the pure-white content, so the menu reads as
+  // its own surface. The active entry lifts to white.
+  --sidebar-bg: #eef3f9;
+  --sidebar-bg-raised: #ffffff;
+  --sidebar-border: #dce5ef;
+  --sidebar-hover: #e4ecf5;
+  --sidebar-text: #435064;
+  --sidebar-text-strong: #16202f;
+  --sidebar-active-bg: #ffffff;
+  --sidebar-accent: #2065c5;
+  --sidebar-width: 248px;
+
+  // Clinical Manchester Protocol colors — fixed medical semantics, not brand.
+  // Generic UI error text reuses --red; it's the same "something's wrong" red.
+  --red: #c8362f;
+  --red-soft: #fbe7e5;
+  --orange: #d9761f;
+  --orange-soft: #fbebd8;
+  --yellow: #b98a12;
+  --yellow-soft: #faf1d4;
+  --green: #2f8a54;
+  --green-soft: #e1f3e8;
+  --blue: #3572a5;
+  --blue-soft: #e4eef6;
+
+  // Shape and depth
+  --radius-button: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgb(22 32 47 / 0.05);
+  --shadow-md: 0 8px 24px -8px rgb(22 32 47 / 0.14);
+  --focus-ring: 0 0 0 3px rgb(32 101 197 / 0.22);
+
+  // Type
+  --font-display: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  // Codes (ticket numbers, CPF) use Barlow too; the .mono class turns on its tabular figures.
+  --font-mono: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

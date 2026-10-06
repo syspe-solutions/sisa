@@ -75,15 +75,8 @@
   }
 }
 
-// A bordered "card" panel — the base for every section on the triagem screen.
+// A flat section panel — no border, shadow or padding; main.content owns the layout.
 .card {
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 16px;
-  padding: 24px;
   background: var(--color-surface);
   box-sizing: border-box;
-
-  @media (max-width: 480px) {
-    padding: 16px 12px;
-  }
 }

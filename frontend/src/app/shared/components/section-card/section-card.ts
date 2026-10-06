@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * A bordered card with a title/subtitle header, applied to a real <section>
+ * A flat section panel with an optional title, applied to a real <section>
  * tag (attribute selector) so ids stay queryable as `section[id]` — the
  * triage shell uses that to track scroll position.
  */
@@ -14,6 +14,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class SectionCard {
   readonly idx = input<string | null>(null);
-  readonly title = input.required<string>();
-  readonly subtitle = input<string | null>(null);
+  /** Optional: a card that is the only content of its page needs no heading of its own. */
+  readonly title = input<string | null>(null);
 }

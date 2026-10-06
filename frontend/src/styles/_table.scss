@@ -40,12 +40,21 @@
   th {
     padding: 10px 12px;
     text-align: left;
-    font: 600 12px 'Public Sans', sans-serif;
+    font: 600 12px var(--font-body);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--color-text-faint);
+    background: var(--color-subtle);
     border-bottom: 1px solid var(--color-border);
     white-space: nowrap;
+
+    &:first-child {
+      border-top-left-radius: var(--radius-sm);
+    }
+
+    &:last-child {
+      border-top-right-radius: var(--radius-sm);
+    }
   }
 
   td {
@@ -55,7 +64,7 @@
   }
 
   tbody tr:hover {
-    background: var(--color-bg);
+    background: var(--color-hover);
   }
 
   .actions {
@@ -75,6 +84,7 @@
 .cell-sub {
   font-size: 12.5px;
   color: var(--color-text-faint);
+  overflow-wrap: anywhere;
 }
 
 .chips {
@@ -104,6 +114,12 @@
   &.badge-off {
     background: var(--color-border-subtle);
     color: var(--color-text-faint);
+  }
+
+  &.badge-warn {
+    margin-left: 6px;
+    background: var(--yellow-soft);
+    color: #7a5a00;
   }
 }
 
@@ -159,4 +175,71 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+// On phones a wide table is unusable (the status and action columns end up off-screen), so each
+// row becomes a small card: the header row disappears and every cell carries its own label.
+@media (max-width: 640px) {
+  .table {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    &,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tbody tr {
+      margin-bottom: 12px;
+      padding: 6px 14px;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius);
+      background: var(--color-surface);
+    }
+
+    td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--color-border-subtle);
+      text-align: right;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      // The first cell (name / code) is the card's title, so it needs no label.
+      &:first-child {
+        display: block;
+        text-align: left;
+        padding-top: 12px;
+      }
+
+      &[data-label]:not(:first-child)::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--color-text-faint);
+        text-align: left;
+      }
+    }
+
+    .actions {
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+  }
 }

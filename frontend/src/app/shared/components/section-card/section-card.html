@@ -1,0 +1,11 @@
+@if (title() || idx()) {
+  <div class="section-header">
+    @if (idx(); as number) {
+      <span class="idx">{{ number }}</span>
+    }
+    @if (title(); as text) {
+      <h2>{{ text }}</h2>
+    }
+  </div>
+}
+<ng-content />
