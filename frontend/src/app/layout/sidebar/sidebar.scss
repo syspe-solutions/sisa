@@ -1,0 +1,141 @@
+:host {
+  display: block;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100vh;
+  padding: 22px 14px 14px;
+  overflow-y: auto;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  color: var(--sidebar-text);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-logo {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 10px 16px;
+
+  img {
+    display: block;
+    width: auto;
+    height: 30px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sidebar-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-button);
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.group-label {
+  margin: 16px 12px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-faint);
+}
+
+.nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  color: var(--sidebar-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  ::ng-deep .material-icons {
+    font-size: 20px;
+    opacity: 0.8;
+  }
+
+  &:hover {
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sidebar-accent);
+    outline-offset: -2px;
+  }
+
+  &.active {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-text-strong);
+    box-shadow: var(--shadow-sm);
+
+    ::ng-deep .material-icons {
+      opacity: 1;
+      color: var(--sidebar-accent);
+    }
+
+    // The accent bar on the sidebar's edge shows where you are at a glance.
+    &::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 9px;
+      bottom: 9px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--sidebar-accent);
+    }
+  }
+}
+
+.sidebar-account {
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  // Off-canvas drawer; visibility keeps its links out of the tab order while closed.
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(var(--sidebar-width), 86vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+
+  .sidebar.open {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .nav a {
+    transition: none;
+  }
+}

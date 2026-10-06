@@ -1,0 +1,60 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import { ACCESS } from '../../core/auth/authorities';
+import { AuthSession } from '../../core/auth/auth-session';
+import { Icon } from '../../shared/components/icon/icon';
+import { AccountMenu } from './account-menu/account-menu';
+
+interface NavItem {
+  path: string;
+  label: string;
+  icon: string;
+  allowed: readonly string[];
+}
+
+const NAV_GROUPS: readonly { label: string; items: readonly NavItem[] }[] = [
+  {
+    label: 'Atendimento',
+    items: [
+      { path: '/recepcao', label: 'Recepção', icon: 'how_to_reg', allowed: ACCESS.reception },
+      { path: '/triagem', label: 'Triagem', icon: 'emergency', allowed: ACCESS.triage },
+    ],
+  },
+  {
+    label: 'Cadastros',
+    items: [{ path: '/pacientes', label: 'Pacientes', icon: 'groups', allowed: ACCESS.patients }],
+  },
+  {
+    label: 'Administração',
+    items: [
+      { path: '/usuarios', label: 'Usuários', icon: 'manage_accounts', allowed: ACCESS.users },
+      { path: '/atendimentos', label: 'Tipos de atendimento', icon: 'category', allowed: ACCESS.serviceTypes },
+    ],
+  },
+];
+
+/** The app menu: logo, navigation filtered by the user's roles, and the signed-in user. */
+@Component({
+  selector: 'app-sidebar',
+  imports: [RouterLink, RouterLinkActive, AccountMenu, Icon],
+  templateUrl: './sidebar.html',
+  styleUrl: './sidebar.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Sidebar {
+  private readonly session = inject(AuthSession);
+
+  /** On small screens the sidebar is a drawer; the layout tells it whether it is open. */
+  readonly open = input(false);
+  /** Emitted when a link is followed, so the layout can close the drawer. */
+  readonly navigated = output<void>();
+
+  // Only the entries this person may open (the routes enforce it too).
+  protected readonly groups = computed(() =>
+    NAV_GROUPS.map((group) => ({
+      label: group.label,
+      items: group.items.filter((item) => this.session.hasAny(item.allowed)),
+    })).filter((group) => group.items.length > 0),
+  );
+}

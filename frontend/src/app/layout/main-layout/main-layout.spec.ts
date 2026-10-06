@@ -1,0 +1,71 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+
+import { provideAuthTesting } from '../../../testing/auth-testing';
+import { MainLayout } from './main-layout';
+
+/** Link labels without the icon ligature name that precedes them in the text. */
+function menuLabels(host: HTMLElement): string[] {
+  return Array.from(host.querySelectorAll('.sidebar .nav a')).map((a) =>
+    (a.textContent ?? '').trim().replace(/^\S+\s+/, ''),
+  );
+}
+
+describe('MainLayout', () => {
+  async function setup(roles: string[] | null) {
+    await TestBed.configureTestingModule({
+      imports: [MainLayout],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideAuthTesting(roles)],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(MainLayout);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('renders the routed page inside the content area', async () => {
+    const host = await setup(['admin']);
+
+    expect(host.querySelector('main.content router-outlet')).toBeTruthy();
+  });
+
+  it('shows every menu entry to an admin', async () => {
+    const host = await setup(['admin']);
+
+    expect(menuLabels(host)).toEqual(['Recepção', 'Triagem', 'Pacientes', 'Usuários', 'Tipos de atendimento']);
+  });
+
+  it('shows reception staff only what they may open', async () => {
+    const host = await setup(['recepcao']);
+
+    expect(menuLabels(host)).toEqual(['Recepção', 'Pacientes']);
+  });
+
+  it('shows nursing staff triage and patients, but no administration', async () => {
+    const host = await setup(['enfermagem']);
+
+    expect(menuLabels(host)).toEqual(['Triagem', 'Pacientes']);
+  });
+
+  it('opens the drawer from the top bar and closes it again after following a link', async () => {
+    await TestBed.configureTestingModule({
+      imports: [MainLayout],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideAuthTesting(['admin'])],
+    }).compileComponents();
+    // Following a link would start a real navigation (there are no routes here); only the click matters.
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(MainLayout);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    host.querySelector<HTMLButtonElement>('.menu-button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.shell')!.classList).toContain('menu-open');
+    expect(host.querySelector('.sidebar')!.classList).toContain('open');
+
+    host.querySelector<HTMLAnchorElement>('.sidebar .nav a')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.shell')!.classList).not.toContain('menu-open');
+  });
+});

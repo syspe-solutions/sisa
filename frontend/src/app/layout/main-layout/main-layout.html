@@ -1,0 +1,21 @@
+<div class="shell" [class.menu-open]="menuOpen()">
+  <header class="topbar">
+    <button type="button" class="menu-button" aria-label="Abrir menu" (click)="menuOpen.set(true)">
+      <app-icon name="menu" />
+    </button>
+
+    <div class="topbar-brand">
+      <a class="topbar-logo" routerLink="/" aria-label="SISA — início">
+        <img src="logo/blue.svg" alt="SISA" width="64" height="19" />
+      </a>
+    </div>
+  </header>
+
+  <app-sidebar [open]="menuOpen()" (navigated)="menuOpen.set(false)" />
+
+  <button type="button" class="backdrop" aria-label="Fechar menu" tabindex="-1" (click)="menuOpen.set(false)"></button>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

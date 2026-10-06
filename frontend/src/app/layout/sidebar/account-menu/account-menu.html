@@ -1,0 +1,21 @@
+@if (me(); as account) {
+  <div class="account">
+    <div class="identity">
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="who">
+        <span class="name">{{ account.name }}</span>
+        <span class="roles">{{ roles() }}</span>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="action" routerLink="/alterar-senha">
+        <app-icon name="key" />
+        Senha
+      </a>
+      <button type="button" class="action" (click)="logout()">
+        <app-icon name="logout" />
+        Sair
+      </button>
+    </div>
+  </div>
+}
