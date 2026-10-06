@@ -1,0 +1,17 @@
+// Authority names are the sector/hierarchy slugs seeded in the backend's RBAC catalog.
+export const ADMIN = 'admin';
+export const RECEPTION = 'recepcao';
+export const NURSING = 'enfermagem';
+export const MEDICINE = 'medicina';
+
+/** Everyone with a clinical or front-desk role. */
+export const STAFF: readonly string[] = [ADMIN, RECEPTION, NURSING, MEDICINE];
+
+/** Who may open each screen (mirrors SecurityConfig on the backend). */
+export const ACCESS = {
+  reception: [ADMIN, RECEPTION],
+  triage: [ADMIN, NURSING],
+  patients: STAFF,
+  users: [ADMIN],
+  serviceTypes: [ADMIN],
+} as const;
