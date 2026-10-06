@@ -1,22 +1,58 @@
 import { Routes } from '@angular/router';
 
-import { Reception } from './features/reception/reception';
-import { Triage } from './features/triage/triage';
-import { Caller } from './features/caller/caller';
-import { SpecialtyTotem } from './features/specialty-totem/specialty-totem';
-import { Patients } from './features/patients/patients';
-import { ServiceTypes } from './features/service-types/service-types';
-import { Users } from './features/users/users';
-import { ADMIN, PATIENT_ACCESS } from './shared/auth/authorities';
-import { requireAuthority } from './shared/auth/authority.guard';
+import { landingGuard } from './core/guards/auth.guards';
+import { AuthLayout } from './layout/auth-layout/auth-layout';
+import { MainLayout } from './layout/main-layout/main-layout';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'recepcao' },
-  { path: 'recepcao', component: Reception },
-  { path: 'triagem', component: Triage },
-  { path: 'call', component: Caller },
-  { path: 'totem', component: SpecialtyTotem },
-  { path: 'pacientes', component: Patients, canActivate: [requireAuthority(...PATIENT_ACCESS)] },
-  { path: 'usuarios', component: Users, canActivate: [requireAuthority(ADMIN)] },
-  { path: 'atendimentos', component: ServiceTypes, canActivate: [requireAuthority(ADMIN)] },
+  // The root sends each person to the first screen that suits their role (or to sign in).
+  { path: '', pathMatch: 'full', canActivate: [landingGuard], children: [] },
+
+  // Sign-in pages share the split-screen layout.
+  {
+    path: '',
+    component: AuthLayout,
+    loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
+  },
+
+  // The app proper: sidebar + content. Each feature guards its own routes by role.
+  {
+    path: '',
+    component: MainLayout,
+    children: [
+      {
+        path: 'recepcao',
+        loadChildren: () => import('./features/reception/reception.routes').then((m) => m.RECEPTION_ROUTES),
+      },
+      {
+        path: 'triagem',
+        loadChildren: () => import('./features/triage/triage.routes').then((m) => m.TRIAGE_ROUTES),
+      },
+      {
+        path: 'pacientes',
+        loadChildren: () => import('./features/patients/patients.routes').then((m) => m.PATIENTS_ROUTES),
+      },
+      {
+        path: 'usuarios',
+        loadChildren: () => import('./features/users/users.routes').then((m) => m.USERS_ROUTES),
+      },
+      {
+        path: 'atendimentos',
+        loadChildren: () =>
+          import('./features/service-types/service-types.routes').then((m) => m.SERVICE_TYPES_ROUTES),
+      },
+    ],
+  },
+
+  // Public screens: the waiting-room TV panel and the totem kiosk. No layout.
+  {
+    path: 'call',
+    loadChildren: () => import('./features/caller/caller.routes').then((m) => m.CALLER_ROUTES),
+  },
+  {
+    path: 'totem',
+    loadChildren: () => import('./features/totem/totem.routes').then((m) => m.TOTEM_ROUTES),
+  },
+
+  { path: '**', redirectTo: '' },
 ];
