@@ -2,6 +2,8 @@ package br.com.sisa.adapters.inbound.controller.v1;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static br.com.sisa.testsupport.Sessions.signedInAs;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,8 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -33,15 +33,9 @@ import br.com.sisa.domain.reception.VisitNotFoundException;
 @Import(SecurityConfig.class)
 class ReceptionControllerTest {
 
-    // Pulled in by the security slice (Auth0JwtAuthenticationConverter); not exercised here.
+    // Needed by the security slice, which re-reads the signed-in user on every request.
     @MockitoBean
     private AccountRepository accountRepository;
-
-    @MockitoBean
-    private JwtDecoder jwtDecoder;
-
-    @MockitoBean
-    private CorsConfigurationSource corsConfigurationSource;
 
     @Autowired
     private MockMvc mockMvc;
@@ -60,7 +54,7 @@ class ReceptionControllerTest {
         Visit visit = Visit.checkIn(UUID.randomUUID(), UUID.randomUUID(), "001", LocalDateTime.now());
         given(createVisitUseCase.create(any())).willReturn(new VisitDetails(visit, "Maria Silva", 34, "F"));
 
-        mockMvc.perform(post("/api/v1/receptions")
+        mockMvc.perform(post("/api/v1/receptions").with(csrf()).with(signedInAs(accountRepository, "recepcao"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -78,7 +72,7 @@ class ReceptionControllerTest {
 
     @Test
     void shouldReturn400WhenRequestIsInvalid() throws Exception {
-        mockMvc.perform(post("/api/v1/receptions")
+        mockMvc.perform(post("/api/v1/receptions").with(csrf()).with(signedInAs(accountRepository, "recepcao"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -89,7 +83,7 @@ class ReceptionControllerTest {
         UUID id = UUID.randomUUID();
         given(findVisitUseCase.findById(id)).willThrow(new VisitNotFoundException(id));
 
-        mockMvc.perform(get("/api/v1/receptions/" + id))
+        mockMvc.perform(get("/api/v1/receptions/" + id).with(signedInAs(accountRepository, "recepcao")))
                 .andExpect(status().isNotFound());
     }
 }

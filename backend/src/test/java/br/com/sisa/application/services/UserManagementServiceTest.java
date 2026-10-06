@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -12,6 +14,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.sisa.application.ports.out.AccountRepository;
+import br.com.sisa.application.ports.out.PasswordHasher;
 import br.com.sisa.application.ports.out.RoleRepository;
 import br.com.sisa.application.ports.out.UserAccountRepository;
 import br.com.sisa.application.usecases.account.commands.UserCommand;
@@ -19,6 +23,7 @@ import br.com.sisa.domain.account.DuplicateUserException;
 import br.com.sisa.domain.account.Role;
 import br.com.sisa.domain.account.RoleNotFoundException;
 import br.com.sisa.domain.account.SelfLockoutException;
+import br.com.sisa.domain.account.WeakPasswordException;
 import br.com.sisa.domain.account.UserAccount;
 import br.com.sisa.domain.account.UserNotFoundException;
 
@@ -29,10 +34,15 @@ class UserManagementServiceTest {
 
     private final UserAccountRepository userRepository = mock(UserAccountRepository.class);
     private final RoleRepository roleRepository = mock(RoleRepository.class);
-    private final UserManagementService service = new UserManagementService(userRepository, roleRepository);
+    private final AccountRepository accountRepository = mock(AccountRepository.class);
+    private final PasswordHasher passwordHasher = mock(PasswordHasher.class);
+    private final UserManagementService service =
+            new UserManagementService(userRepository, roleRepository, accountRepository, passwordHasher);
 
     UserManagementServiceTest() {
         when(userRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(userRepository.saveWithTemporaryPassword(any(), any())).thenAnswer(call -> call.getArgument(0));
+        when(passwordHasher.hash(any())).thenAnswer(call -> "hash:" + call.getArgument(0));
         when(roleRepository.findAllById(any())).thenAnswer(call -> {
             java.util.Collection<UUID> ids = call.getArgument(0);
             return List.of(nursing, admin).stream().filter(role -> ids.contains(role.id())).toList();
@@ -40,7 +50,7 @@ class UserManagementServiceTest {
     }
 
     private UserCommand command(String email, String cpf, UUID... roleIds) {
-        return new UserCommand(" Camila Torres ", email, cpf, "COREN-SP 123", List.of(roleIds));
+        return new UserCommand(" Camila Torres ", email, cpf, "COREN-SP 123", List.of(roleIds), "provisoria1");
     }
 
     @Test
@@ -54,6 +64,51 @@ class UserManagementServiceTest {
         assertThat(created.cpf()).isEqualTo("123.456.789-01");
         assertThat(created.active()).isTrue();
         assertThat(created.roles()).containsExactly(nursing);
+    }
+
+    @Test
+    void shouldStoreOnlyTheHashOfTheTemporaryPasswordAndFlagItAsTemporary() {
+        when(userRepository.findByEmail("camila@clinica.com")).thenReturn(Optional.empty());
+
+        UserAccount created = service.create(command("camila@clinica.com", null, nursing.id()));
+
+        assertThat(created.mustChangePassword()).isTrue();
+        verify(userRepository).saveWithTemporaryPassword(any(), org.mockito.ArgumentMatchers.eq("hash:provisoria1"));
+    }
+
+    @Test
+    void shouldRejectAWeakTemporaryPasswordWithoutSavingAnything() {
+        UserCommand weak = new UserCommand("Camila", "camila@clinica.com", null, null, List.of(), "curta");
+
+        assertThrows(WeakPasswordException.class, () -> service.create(weak));
+        verify(userRepository, never()).saveWithTemporaryPassword(any(), any());
+    }
+
+    @Test
+    void shouldResetAPasswordAndForceItsChange() {
+        UserAccount user = UserAccount.register("Camila", "camila@clinica.com", null, null, List.of());
+        when(userRepository.findById(user.id())).thenReturn(Optional.of(user));
+
+        service.resetPassword(user.id(), "outra-provisoria");
+
+        verify(accountRepository).updatePassword(user.id(), "hash:outra-provisoria", true);
+    }
+
+    @Test
+    void shouldRejectResettingToAWeakPassword() {
+        UserAccount user = UserAccount.register("Camila", "camila@clinica.com", null, null, List.of());
+        when(userRepository.findById(user.id())).thenReturn(Optional.of(user));
+
+        assertThrows(WeakPasswordException.class, () -> service.resetPassword(user.id(), "123"));
+        verify(accountRepository, never()).updatePassword(any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
+    }
+
+    @Test
+    void shouldNotResetThePasswordOfAnUnknownUser() {
+        UUID id = UUID.randomUUID();
+        when(userRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> service.resetPassword(id, "provisoria1"));
     }
 
     @Test
@@ -82,7 +137,7 @@ class UserManagementServiceTest {
 
     @Test
     void shouldAllowACreatedUserWithoutRolesOrCpf() {
-        UserAccount created = service.create(new UserCommand("Camila", "camila@clinica.com", " ", null, null));
+        UserAccount created = service.create(new UserCommand("Camila", "camila@clinica.com", " ", null, null, "provisoria1"));
 
         assertThat(created.roles()).isEmpty();
         assertThat(created.cpf()).isNull();

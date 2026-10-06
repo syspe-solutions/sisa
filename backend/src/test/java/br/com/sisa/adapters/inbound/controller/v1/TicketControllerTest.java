@@ -2,6 +2,7 @@ package br.com.sisa.adapters.inbound.controller.v1;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,10 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.cors.CorsConfigurationSource;
 
 import br.com.sisa.application.ports.out.AccountRepository;
 import br.com.sisa.application.usecases.reception.IssueTicketUseCase;
@@ -32,15 +31,9 @@ import br.com.sisa.infrastructure.security.SecurityConfig;
 @Import(SecurityConfig.class)
 class TicketControllerTest {
 
-    // Pulled in by the security slice (Auth0JwtAuthenticationConverter); not exercised here.
+    // Needed by the security slice, which re-reads the signed-in user on every request.
     @MockitoBean
     private AccountRepository accountRepository;
-
-    @MockitoBean
-    private JwtDecoder jwtDecoder;
-
-    @MockitoBean
-    private CorsConfigurationSource corsConfigurationSource;
 
     @MockitoBean
     private IssueTicketUseCase issueTicketUseCase;
@@ -54,7 +47,7 @@ class TicketControllerTest {
         Visit ticket = Visit.issueTicket(serviceType.id(), "042", LocalDateTime.now());
         given(issueTicketUseCase.issue(any())).willReturn(new TicketDetails(ticket, serviceType));
 
-        mockMvc.perform(post("/api/v1/tickets")
+        mockMvc.perform(post("/api/v1/tickets").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceTypeCode\": \"CG\"}"))
                 .andExpect(status().isCreated())
@@ -65,7 +58,7 @@ class TicketControllerTest {
 
     @Test
     void shouldReturn400WhenServiceTypeIsMissing() throws Exception {
-        mockMvc.perform(post("/api/v1/tickets")
+        mockMvc.perform(post("/api/v1/tickets").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -75,7 +68,7 @@ class TicketControllerTest {
     void shouldReturn404WhenServiceTypeDoesNotExist() throws Exception {
         given(issueTicketUseCase.issue(any())).willThrow(new ServiceTypeNotFoundException("XYZ"));
 
-        mockMvc.perform(post("/api/v1/tickets")
+        mockMvc.perform(post("/api/v1/tickets").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceTypeCode\": \"XYZ\"}"))
                 .andExpect(status().isNotFound());
@@ -85,7 +78,7 @@ class TicketControllerTest {
     void shouldReturn409WhenDailyLimitIsReached() throws Exception {
         given(issueTicketUseCase.issue(any())).willThrow(new TicketLimitReachedException());
 
-        mockMvc.perform(post("/api/v1/tickets")
+        mockMvc.perform(post("/api/v1/tickets").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"serviceTypeCode\": \"CG\"}"))
                 .andExpect(status().isConflict());

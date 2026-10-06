@@ -17,6 +17,9 @@ public interface UserAccountRepository {
 
     Optional<UserAccount> findByCpf(String cpf);
 
-    /** Inserts or updates the user and replaces their roles with the given ones. */
+    /** Inserts or updates the user and replaces their roles; the stored password is left untouched. */
     UserAccount save(UserAccount user);
+
+    /** Like {@link #save}, but also stores the given password hash (and flags it as temporary). */
+    UserAccount saveWithTemporaryPassword(UserAccount user, String passwordHash);
 }

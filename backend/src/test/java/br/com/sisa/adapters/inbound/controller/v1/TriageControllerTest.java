@@ -2,6 +2,8 @@ package br.com.sisa.adapters.inbound.controller.v1;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static br.com.sisa.testsupport.Sessions.signedInAs;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -14,8 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -32,15 +32,9 @@ import br.com.sisa.domain.triage.TriageNotFoundException;
 @Import(SecurityConfig.class)
 class TriageControllerTest {
 
-    // Pulled in by the security slice (Auth0JwtAuthenticationConverter); not exercised here.
+    // Needed by the security slice, which re-reads the signed-in user on every request.
     @MockitoBean
     private AccountRepository accountRepository;
-
-    @MockitoBean
-    private JwtDecoder jwtDecoder;
-
-    @MockitoBean
-    private CorsConfigurationSource corsConfigurationSource;
 
     @Autowired
     private MockMvc mockMvc;
@@ -61,7 +55,7 @@ class TriageControllerTest {
                 "Enf. João", "123456");
         given(createTriageUseCase.create(any())).willReturn(triage);
 
-        mockMvc.perform(post("/api/v1/triages")
+        mockMvc.perform(post("/api/v1/triages").with(csrf()).with(signedInAs(accountRepository, "enfermagem"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -80,7 +74,7 @@ class TriageControllerTest {
 
     @Test
     void shouldReturn400WhenRequestIsInvalid() throws Exception {
-        mockMvc.perform(post("/api/v1/triages")
+        mockMvc.perform(post("/api/v1/triages").with(csrf()).with(signedInAs(accountRepository, "enfermagem"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());
@@ -91,7 +85,7 @@ class TriageControllerTest {
         UUID id = UUID.randomUUID();
         given(findTriageUseCase.findById(id)).willThrow(new TriageNotFoundException(id));
 
-        mockMvc.perform(get("/api/v1/triages/" + id))
+        mockMvc.perform(get("/api/v1/triages/" + id).with(signedInAs(accountRepository, "enfermagem")))
                 .andExpect(status().isNotFound());
     }
 }

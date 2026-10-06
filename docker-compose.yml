@@ -28,7 +28,11 @@ services:
       DB_USER: ${DB_USER:-sisa}
       DB_PASSWORD: ${DB_PASSWORD:-sisa}
       SERVER_PORT: ${SERVER_PORT:-8080}
-      SISA_BOOTSTRAP_ADMIN_EMAILS: ${SISA_BOOTSTRAP_ADMIN_EMAILS:-}
+      SISA_BOOTSTRAP_ADMIN_EMAIL: ${SISA_BOOTSTRAP_ADMIN_EMAIL:-}
+      SISA_BOOTSTRAP_ADMIN_NAME: ${SISA_BOOTSTRAP_ADMIN_NAME:-Administrador}
+      SISA_BOOTSTRAP_ADMIN_PASSWORD: ${SISA_BOOTSTRAP_ADMIN_PASSWORD:-}
+      # Set to true when the app is served over HTTPS so the session cookie is never sent in clear text.
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
     ports:
       - "${BACKEND_HOST_PORT:-8080}:${SERVER_PORT:-8080}"
     depends_on:

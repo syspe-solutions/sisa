@@ -12,10 +12,13 @@ public interface UserManagementUseCase {
 
     UserAccount findById(UUID id);
 
-    /** Pre-registers a user; they sign in through Auth0 with this email and inherit these roles. */
+    /** Registers a user who signs in with this email and the given temporary password. */
     UserAccount create(UserCommand command);
 
     UserAccount update(UUID actorId, UUID id, UserCommand command);
+
+    /** Sets a new temporary password; the person must replace it on the next sign-in. */
+    void resetPassword(UUID id, String temporaryPassword);
 
     UserAccount activate(UUID id);
 

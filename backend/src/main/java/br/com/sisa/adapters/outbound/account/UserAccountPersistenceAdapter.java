@@ -64,8 +64,32 @@ class UserAccountPersistenceAdapter implements UserAccountRepository {
     @Override
     @Transactional
     public UserAccount save(UserAccount user) {
-        UserJpaEntity saved = userJpaRepository.save(new UserJpaEntity(
-                user.id(), user.cpf(), user.name(), user.email(), user.licenseNumber(), user.active()));
+        return persist(user, null);
+    }
+
+    @Override
+    @Transactional
+    public UserAccount saveWithTemporaryPassword(UserAccount user, String passwordHash) {
+        return persist(user, passwordHash);
+    }
+
+    /** Updates the existing row in place so columns this model does not carry (the password) survive. */
+    private UserAccount persist(UserAccount user, String newPasswordHash) {
+        UserJpaEntity entity = userJpaRepository.findById(user.id()).orElseGet(() -> {
+            UserJpaEntity created = new UserJpaEntity();
+            created.setIdOnce(user.id());
+            return created;
+        });
+        entity.setName(user.name());
+        entity.setEmail(user.email());
+        entity.setCpf(user.cpf());
+        entity.setLicenseNumber(user.licenseNumber());
+        entity.setActive(user.active());
+        if (newPasswordHash != null) {
+            entity.setPasswordHash(newPasswordHash);
+            entity.setMustChangePassword(true);
+        }
+        UserJpaEntity saved = userJpaRepository.save(entity);
         replaceRoles(saved, user.roles());
         return toDomain(saved);
     }
@@ -102,6 +126,6 @@ class UserAccountPersistenceAdapter implements UserAccountRepository {
     private UserAccount toDomain(UserJpaEntity user, List<Role> roles) {
         return new UserAccount(
                 user.getId(), user.getName(), user.getEmail(), user.getCpf(), user.getLicenseNumber(),
-                user.isActive(), roles);
+                user.isActive(), user.isMustChangePassword(), roles);
     }
 }

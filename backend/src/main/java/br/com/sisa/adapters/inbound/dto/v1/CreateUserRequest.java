@@ -11,5 +11,6 @@ public record CreateUserRequest(
         @NotBlank @Email String email,
         String cpf,
         String licenseNumber,
-        List<UUID> roleIds) {
+        List<UUID> roleIds,
+        @NotBlank String temporaryPassword) {
 }

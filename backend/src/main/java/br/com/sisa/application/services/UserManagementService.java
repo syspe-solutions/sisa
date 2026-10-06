@@ -9,12 +9,15 @@ import org.springframework.stereotype.Service;
 
 import br.com.sisa.application.common.PageRequests;
 import br.com.sisa.application.common.PageResult;
+import br.com.sisa.application.ports.out.AccountRepository;
+import br.com.sisa.application.ports.out.PasswordHasher;
 import br.com.sisa.application.ports.out.RoleRepository;
 import br.com.sisa.application.ports.out.UserAccountRepository;
 import br.com.sisa.application.usecases.account.ListRolesUseCase;
 import br.com.sisa.application.usecases.account.UserManagementUseCase;
 import br.com.sisa.application.usecases.account.commands.UserCommand;
 import br.com.sisa.domain.account.DuplicateUserException;
+import br.com.sisa.domain.account.PasswordPolicy;
 import br.com.sisa.domain.account.Role;
 import br.com.sisa.domain.account.RoleNotFoundException;
 import br.com.sisa.domain.account.SelfLockoutException;
@@ -29,6 +32,8 @@ public class UserManagementService implements UserManagementUseCase, ListRolesUs
 
     private final UserAccountRepository userAccountRepository;
     private final RoleRepository roleRepository;
+    private final AccountRepository accountRepository;
+    private final PasswordHasher passwordHasher;
 
     @Override
     public PageResult<UserAccount> search(String query, Boolean active, Integer page, Integer size) {
@@ -49,10 +54,12 @@ public class UserManagementService implements UserManagementUseCase, ListRolesUs
         }
         String cpf = Cpf.normalizeOptional(command.cpf());
         assertCpfAvailable(cpf, null);
+        PasswordPolicy.validate(command.temporaryPassword());
 
-        return userAccountRepository.save(UserAccount.register(
-                command.name().trim(), email, cpf, blankToNull(command.licenseNumber()),
-                resolveRoles(command.roleIds())));
+        return userAccountRepository.saveWithTemporaryPassword(
+                UserAccount.register(command.name().trim(), email, cpf, blankToNull(command.licenseNumber()),
+                        resolveRoles(command.roleIds())),
+                passwordHasher.hash(command.temporaryPassword()));
     }
 
     @Override
@@ -69,6 +76,13 @@ public class UserManagementService implements UserManagementUseCase, ListRolesUs
 
         return userAccountRepository.save(
                 user.update(command.name().trim(), cpf, blankToNull(command.licenseNumber()), roles));
+    }
+
+    @Override
+    public void resetPassword(UUID id, String temporaryPassword) {
+        findById(id);
+        PasswordPolicy.validate(temporaryPassword);
+        accountRepository.updatePassword(id, passwordHasher.hash(temporaryPassword), true);
     }
 
     @Override

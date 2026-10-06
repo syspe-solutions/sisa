@@ -3,8 +3,8 @@ package br.com.sisa.adapters.inbound.controller.v1;
 import java.net.URI;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sisa.adapters.inbound.dto.v1.CreateUserRequest;
 import br.com.sisa.adapters.inbound.dto.v1.PageResponse;
+import br.com.sisa.adapters.inbound.dto.v1.ResetPasswordRequest;
 import br.com.sisa.adapters.inbound.dto.v1.UpdateUserRequest;
 import br.com.sisa.adapters.inbound.dto.v1.UserResponse;
 import br.com.sisa.adapters.inbound.mappers.v1.UserWebMapper;
@@ -57,11 +59,17 @@ public class UserController {
 
     @PutMapping("/{id}")
     public UserResponse update(
-            @AuthenticationPrincipal AuthenticatedUser actor,
+            @CurrentUser AuthenticatedUser actor,
             @PathVariable UUID id,
             @Valid @RequestBody UpdateUserRequest request) {
         return UserWebMapper.toResponse(
                 userManagementUseCase.update(actor.getId(), id, UserWebMapper.toCommand(request)));
+    }
+
+    @PostMapping("/{id}/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@PathVariable UUID id, @Valid @RequestBody ResetPasswordRequest request) {
+        userManagementUseCase.resetPassword(id, request.temporaryPassword());
     }
 
     @PostMapping("/{id}/activate")
@@ -70,7 +78,7 @@ public class UserController {
     }
 
     @PostMapping("/{id}/deactivate")
-    public UserResponse deactivate(@AuthenticationPrincipal AuthenticatedUser actor, @PathVariable UUID id) {
+    public UserResponse deactivate(@CurrentUser AuthenticatedUser actor, @PathVariable UUID id) {
         return UserWebMapper.toResponse(userManagementUseCase.deactivate(actor.getId(), id));
     }
 }

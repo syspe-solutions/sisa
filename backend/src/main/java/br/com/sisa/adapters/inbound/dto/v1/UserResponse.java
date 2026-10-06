@@ -10,5 +10,6 @@ public record UserResponse(
         String cpf,
         String licenseNumber,
         boolean active,
+        boolean mustChangePassword,
         List<RoleResponse> roles) {
 }

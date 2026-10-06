@@ -8,6 +8,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import br.com.sisa.domain.account.WeakPasswordException;
+import br.com.sisa.domain.account.WrongPasswordException;
 import br.com.sisa.domain.exception.ConflictException;
 import br.com.sisa.domain.exception.ResourceNotFoundException;
 import br.com.sisa.domain.patient.InvalidCpfException;
@@ -39,6 +41,12 @@ class GlobalExceptionHandler {
     ResponseEntity<ApiErrorResponse> handleConflict(ConflictException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+    }
+
+    @ExceptionHandler({WeakPasswordException.class, WrongPasswordException.class})
+    ResponseEntity<ApiErrorResponse> handleInvalidPassword(RuntimeException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.of(HttpStatus.BAD_REQUEST.value(), "Invalid data", ex.getMessage()));
     }
 
     @ExceptionHandler(InvalidCpfException.class)

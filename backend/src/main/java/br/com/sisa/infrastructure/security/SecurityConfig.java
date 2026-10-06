@@ -3,60 +3,122 @@ package br.com.sisa.infrastructure.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.savedrequest.NullRequestCache;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 import br.com.sisa.adapters.inbound.controller.v1.ApiV1;
+import br.com.sisa.application.ports.out.AccountRepository;
 import br.com.sisa.domain.account.Role;
-import lombok.RequiredArgsConstructor;
 
+/**
+ * Cookie-session authentication: sign-in creates a server-side session (stored in the database
+ * by Spring Session) and the browser only holds an opaque HttpOnly cookie. Because browsers send
+ * that cookie on their own, state-changing requests are CSRF-protected with the double-submit
+ * {@code XSRF-TOKEN} cookie, which Angular echoes back in the {@code X-XSRF-TOKEN} header.
+ */
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final Auth0JwtAuthenticationConverter auth0JwtAuthenticationConverter;
-    private final CorsConfigurationSource corsConfigurationSource;
+    private static final String API = ApiV1.PREFIX;
+    private static final String[] STAFF = {
+        Role.ADMIN_AUTHORITY, Role.RECEPTION_AUTHORITY, Role.NURSING_AUTHORITY, Role.MEDICINE_AUTHORITY
+    };
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(CsrfConfigurer::disable)
-                .cors(cors -> cors.configurationSource(corsConfigurationSource))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+    SecurityFilterChain securityFilterChain(HttpSecurity http, AccountRepository accountRepository)
+            throws Exception {
+        // Loads the CSRF token eagerly so the XSRF-TOKEN cookie is set on the first response,
+        // before the SPA's first POST (sign-in).
+        CsrfTokenRequestAttributeHandler csrfHandler = new CsrfTokenRequestAttributeHandler();
+        csrfHandler.setCsrfRequestAttributeName(null);
+
+        CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepository.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
+
+        http.csrf(csrf -> csrf.csrfTokenRepository(csrfRepository).csrfTokenRequestHandler(csrfHandler))
+                .cors(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .securityContext(context -> context.securityContextRepository(securityContextRepository()))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                // The default cache remembers the denied URL in the session, which would create a
+                // database row for every anonymous request — and a SPA has no use for it.
+                .requestCache(cache -> cache.requestCache(new NullRequestCache()))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .addFilterAfter(new SessionRevalidationFilter(accountRepository), SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**")
-                        .permitAll()
-                        // An unhandled exception from a permitAll endpoint re-dispatches
-                        // internally to /error; without this it falls through to
-                        // anyRequest().authenticated() and comes back as a misleading 401
-                        // instead of the real 500.
+                        // An unhandled exception re-dispatches internally to /error; without this
+                        // it would come back as a misleading 401 instead of the real 500.
                         .requestMatchers("/error")
                         .permitAll()
-                        // Operational screens (reception, triage, caller, totem) are not gated yet:
-                        // locking them down needs the frontend to attach a token to every call and a
-                        // route guard. Follow-up. The service-type listing stays public for the totem.
-                        .requestMatchers(HttpMethod.GET, ApiV1.PREFIX + "/service-types/**")
+                        .requestMatchers(HttpMethod.POST, API + "/auth/login", API + "/auth/logout")
                         .permitAll()
-                        .requestMatchers(
-                                ApiV1.PREFIX + "/receptions/**", ApiV1.PREFIX + "/triages/**",
-                                ApiV1.PREFIX + "/calleds/**", ApiV1.PREFIX + "/tickets/**")
+                        // Public kiosk and waiting-room screens: the totem and the TV call panel.
+                        .requestMatchers(HttpMethod.GET, API + "/service-types/**", API + "/calleds/panel")
                         .permitAll()
-                        // Management endpoints: authority names are the sector/hierarchy slugs
-                        // from the RBAC catalog (see AccountPersistenceMapper).
-                        .requestMatchers(ApiV1.PREFIX + "/users/**", ApiV1.PREFIX + "/roles/**",
-                                ApiV1.PREFIX + "/service-types/**")
+                        .requestMatchers(HttpMethod.POST, API + "/tickets")
+                        .permitAll()
+                        // Operational screens, by sector. Authorities are the RBAC slugs.
+                        .requestMatchers(HttpMethod.GET, API + "/receptions/**")
+                        .hasAnyAuthority(STAFF)
+                        .requestMatchers(API + "/receptions/**")
+                        .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.RECEPTION_AUTHORITY)
+                        .requestMatchers(HttpMethod.GET, API + "/triages/**")
+                        .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.NURSING_AUTHORITY, Role.MEDICINE_AUTHORITY)
+                        .requestMatchers(API + "/triages/**")
+                        .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.NURSING_AUTHORITY)
+                        .requestMatchers(API + "/calleds/**")
+                        .hasAnyAuthority(STAFF)
+                        // Management.
+                        .requestMatchers(API + "/users/**", API + "/roles/**", API + "/service-types/**")
                         .hasAuthority(Role.ADMIN_AUTHORITY)
-                        .requestMatchers(ApiV1.PREFIX + "/patients/**")
-                        .hasAnyAuthority(Role.ADMIN_AUTHORITY, "recepcao", "enfermagem", "medicina")
+                        .requestMatchers(API + "/patients/**")
+                        .hasAnyAuthority(STAFF)
                         .anyRequest()
-                        .authenticated())
-                .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(auth0JwtAuthenticationConverter)));
+                        .authenticated());
 
         return http.build();
+    }
+
+    @Bean
+    SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(AccountRepository accountRepository, PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(new LocalUserDetailsService(accountRepository));
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
+    }
+
+    @Bean
+    LoginAttemptLimiter loginAttemptLimiter() {
+        return new LoginAttemptLimiter();
     }
 }

@@ -1,17 +1,20 @@
 package br.com.sisa.application.ports.out;
 
+import java.util.Optional;
 import java.util.UUID;
 
+import br.com.sisa.domain.account.AccountCredentials;
 import br.com.sisa.domain.account.AuthenticatedUser;
 
+/** Authentication-side view of accounts: who may sign in and how they are seen once signed in. */
 public interface AccountRepository {
 
-    /**
-     * Looks up the local user by email; if none exists yet, provisions one
-     * with no roles (an admin assigns roles afterwards).
-     */
-    AuthenticatedUser findOrCreateByEmail(String email, String name);
+    Optional<AccountCredentials> findCredentialsByEmail(String email);
 
-    /** Grants the admin role to the user (idempotent) and returns them as now seen by the API. */
-    AuthenticatedUser promoteToAdmin(UUID userId);
+    Optional<AccountCredentials> findCredentialsById(UUID id);
+
+    /** The user as of right now (roles, active flag...), used to revalidate an existing session. */
+    Optional<AuthenticatedUser> findAuthenticatedById(UUID id);
+
+    void updatePassword(UUID userId, String passwordHash, boolean mustChangePassword);
 }
