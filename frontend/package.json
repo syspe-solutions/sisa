@@ -8,7 +8,9 @@
     "start": "ng serve",
     "prebuild": "npm run env",
     "build": "ng build",
+    "prewatch": "npm run env",
     "watch": "ng build --watch --configuration development",
+    "pretest": "npm run env",
     "test": "ng test"
   },
   "private": true,

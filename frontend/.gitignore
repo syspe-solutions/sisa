@@ -12,9 +12,11 @@ npm-debug.log
 yarn-error.log
 
 # Environment
-# .env is local config; src/environments/environment.ts is a committed default,
-# regenerated from .env by scripts/generate-env.mjs (see package.json pre* hooks).
+# .env is local config. src/environments/environment.ts is generated from it by
+# scripts/generate-env.mjs (see the pre* hooks in package.json), so it is not versioned:
+# committing it would bake one developer's local API_URL into the repository.
 .env
+src/environments/environment.ts
 
 # IDEs and editors
 .idea/

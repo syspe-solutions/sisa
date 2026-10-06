@@ -10,7 +10,7 @@ pnpm install
 pnpm start               # http://localhost:4200
 ```
 
-`pnpm start` gera `src/environments/environment.ts` a partir do `.env` (`scripts/generate-env.mjs`).
+`pnpm start`, `pnpm build`, `pnpm watch` e `pnpm test` geram `src/environments/environment.ts` a partir do `.env` (`scripts/generate-env.mjs`). O arquivo não é versionado: use `pnpm env` para gerá-lo sem rodar mais nada (por exemplo, para o editor parar de reclamar num clone novo). Sem `.env`, `API_URL` vira `/api/v1`, que funciona atrás do nginx do Docker Compose.
 
 ## Estrutura
 
