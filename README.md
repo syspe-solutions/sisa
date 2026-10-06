@@ -13,7 +13,7 @@ Projeto full-stack (monorepo) com foco em arquitetura limpa, API versionada e co
 | Painel de chamadas | `/call` | Tela para TV/monitor: chamar atual, próximo ou anterior; atualiza em tempo real via **SSE** |
 | Totem | `/totem` | Tela de autoatendimento por especialidade |
 
-Autenticação via **Auth0** (OIDC) com RBAC próprio no backend: o usuário é provisionado localmente pelo e-mail do token.
+Autenticação própria por **e-mail e senha** com sessão em **cookie HttpOnly** e RBAC por setor (`recepcao`, `enfermagem`, `medicina`, `admin`). O totem e o painel da TV são públicos; recepção, triagem, chamadas e cadastros exigem login e papel. Veja [Autenticação](#autenticação).
 
 ## Stack
 
@@ -59,9 +59,11 @@ Prefixo `/api/v1`.
 | `GET` | `/service-types` | Lista os tipos de atendimento |
 | `POST` | `/calleds/{serviceTypeCode}/current\|next\|previous` | Chama a senha atual, a próxima ou a anterior |
 | `GET` | `/calleds/panel` | Stream SSE do painel de chamadas |
-| `GET` | `/me` | Usuário autenticado e seus papéis |
+| `GET` | `/me` | Usuário da sessão e seus papéis (401 se ninguém entrou) |
+| `POST` | `/auth/login`, `/auth/logout` | Entra (e-mail e senha) e sai |
+| `POST` | `/auth/change-password` | Troca a própria senha |
 
-Rotas de gestão — exigem login (token Auth0) e papel:
+Rotas protegidas — exigem sessão (cookie) e papel:
 
 | Método | Rota | Papel | Descrição |
 |--------|------|-------|-----------|
@@ -69,12 +71,20 @@ Rotas de gestão — exigem login (token Auth0) e papel:
 | `GET` | `/patients/{id}`, `/patients/by-cpf/{cpf}`, `/patients/{id}/visits` | idem | Consulta paciente e histórico de fichas |
 | `POST` `PUT` | `/patients`, `/patients/{id}` | idem | Cadastra e edita paciente (CPF único, aceito com ou sem pontuação) |
 | `GET` | `/users?query=&active=&page=&size=`, `/users/{id}` | admin | Lista e consulta usuários |
-| `POST` `PUT` | `/users`, `/users/{id}` | admin | Pré-cadastra e edita usuário e papéis (login continua no Auth0) |
+| `POST` `PUT` | `/users`, `/users/{id}` | admin | Cadastra (com senha provisória) e edita usuário e papéis |
 | `POST` | `/users/{id}/activate`, `/users/{id}/deactivate` | admin | Ativa e desativa a conta |
+| `POST` | `/users/{id}/reset-password` | admin | Define nova senha provisória (troca obrigatória no próximo acesso) |
 | `GET` | `/roles` | admin | Catálogo de papéis |
 | `POST` `PUT` `DELETE` | `/service-types`, `/service-types/{id}` | admin | Gerencia tipos de atendimento (`GET` segue público) |
 
-O primeiro administrador vem da variável `SISA_BOOTSTRAP_ADMIN_EMAILS` (e-mails separados por vírgula): quem entrar com um desses e-mails recebe o papel `admin` e passa a gerir as demais contas.
+### Autenticação
+
+- **Sessão no servidor, cookie no navegador.** O login cria uma sessão guardada no PostgreSQL (Spring Session JDBC); o navegador só recebe o cookie `SISA_SESSION`, `HttpOnly` e `SameSite=Lax` (e `Secure` em HTTPS, com `SESSION_COOKIE_SECURE=true`). O JavaScript nunca enxerga a sessão.
+- **CSRF.** Requisições que alteram dados precisam devolver o cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN` (o Angular faz isso sozinho).
+- **Mesma origem.** O navegador fala com a API na própria origem: o nginx faz isso no Docker e o `ng serve` usa um proxy (`BACKEND_URL` no `.env` do frontend). Por isso não há CORS.
+- **Sempre atual.** O usuário é relido do banco a cada requisição: desativar a conta ou mudar papéis vale na hora, sem esperar a sessão expirar.
+- **Senhas.** Guardadas só como hash bcrypt. O admin define uma senha provisória ao criar ou redefinir; a pessoa é obrigada a trocá-la no primeiro acesso. Depois de 5 senhas erradas para o mesmo e-mail e endereço, o login é bloqueado por 15 minutos.
+- **Primeiro administrador.** Defina `SISA_BOOTSTRAP_ADMIN_EMAIL` e `SISA_BOOTSTRAP_ADMIN_PASSWORD` antes de subir o backend: a conta é criada (ou promovida, se já existir sem senha) com essa senha provisória. A senha de quem já escolheu a sua nunca é sobrescrita.
 
 ## Como rodar
 
@@ -101,7 +111,7 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && cp .env.example .env && pnpm install && pnpm start
 ```
 
-O backend lê `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `AUTH0_ISSUER_URI` e `AUTH0_AUDIENCE` (ver `backend/src/main/resources/application.yml`).
+O backend lê `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `SISA_BOOTSTRAP_ADMIN_EMAIL`, `SISA_BOOTSTRAP_ADMIN_NAME`, `SISA_BOOTSTRAP_ADMIN_PASSWORD`, `SESSION_COOKIE_SECURE` e `SESSION_TIMEOUT` (ver `backend/src/main/resources/application.yml`). No `.env` do frontend, `BACKEND_URL` aponta o proxy do `ng serve` para o backend.
 
 ## Testes
 

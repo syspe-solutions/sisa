@@ -5,21 +5,80 @@ SPA em Angular 22 (standalone components + signals) do SISA. Visão geral do pro
 ## Desenvolvimento
 
 ```bash
-cp .env.example .env     # define API_URL
+cp .env.example .env     # API_URL (relativa) e BACKEND_URL (para onde o proxy do ng serve encaminha /api)
 pnpm install
 pnpm start               # http://localhost:4200
 ```
 
 `pnpm start`, `pnpm build`, `pnpm watch` e `pnpm test` geram `src/environments/environment.ts` a partir do `.env` (`scripts/generate-env.mjs`). O arquivo não é versionado: use `pnpm env` para gerá-lo sem rodar mais nada (por exemplo, para o editor parar de reclamar num clone novo). Sem `.env`, `API_URL` vira `/api/v1`, que funciona atrás do nginx do Docker Compose.
 
-## Estrutura
+## Arquitetura
+
+Organizada por **features**: tudo o que pertence a uma funcionalidade fica junto dela.
 
 ```
-src/app/
-├── features/   reception, triage, caller (painel SSE), specialty-totem
-├── shared/     design system (tokens e componentes de UI) e cliente HTTP
-└── styles/
+src/
+├── app/
+│   ├── core/            infraestrutura global, uma instância só
+│   │   ├── auth/          AuthSession, cliente de /me e /auth, papéis e rótulos
+│   │   ├── guards/        acesso por papel, redirecionamento para login
+│   │   └── interceptors/  401 (sessão expirada) e troca obrigatória de senha
+│   ├── layout/          estrutura visual das rotas
+│   │   ├── main-layout/   barra superior, gaveta no celular e a página roteada
+│   │   ├── sidebar/       menu filtrado por papel (+ account-menu)
+│   │   └── auth-layout/   tela dividida das páginas de acesso
+│   ├── shared/          reutilizável e sem conhecimento de uma feature
+│   │   ├── components/    brand, field, icon, pagination, page-header, section-card, side-panel, toast
+│   │   ├── directives/    máscara de CPF
+│   │   ├── data-access/   dados lidos por várias features (tipos de atendimento, fichas)
+│   │   ├── models/        tipos genéricos (página)
+│   │   └── utils/         tratamento de erro da API
+│   ├── features/        o negócio
+│   │   ├── auth/            login, troca de senha, sem acesso
+│   │   ├── reception/       emissão da ficha
+│   │   ├── triage/          ficha de triagem (Manchester)
+│   │   ├── patients/        cadastro e busca de pacientes
+│   │   ├── users/           contas e papéis
+│   │   ├── service-types/   tipos de atendimento
+│   │   ├── caller/          painel de chamadas da TV (SSE, sino e voz)
+│   │   └── totem/           retirada de senha
+│   ├── app.routes.ts    layouts + features carregadas sob demanda
+│   └── app.config.ts
+├── styles/              tokens de design e estilos globais
+├── environments/        gerado do .env (não versionado)
+└── testing/             utilitários de teste
 ```
+
+Dentro de cada feature:
+
+```
+features/<feature>/
+├── pages/          componentes ligados a rotas (com seus testes)
+├── components/     componentes só desta feature
+├── data-access/    clientes da API e tipos de requisição/resposta
+├── models/         modelos e formulários (quando houver)
+└── <feature>.routes.ts
+```
+
+### Regras de dependência
+
+| Camada | Pode importar de |
+|--------|------------------|
+| `shared` | `shared` |
+| `core` | `core`, `shared` |
+| `layout` | `layout`, `core`, `shared` |
+| `features/<x>` | a própria `<x>`, `core`, `shared` |
+| `app/*` (raiz) | tudo, é onde as peças se ligam |
+
+Uma feature **nunca** importa outra, nem o `layout`. Se duas precisam do mesmo código, ele vai para `shared/`; um componente usado por uma feature só continua nela, mesmo que pareça reutilizável. As regras são verificadas por:
+
+```bash
+pnpm check:arch
+```
+
+### Rotas
+
+Cada feature declara as próprias rotas em `<feature>.routes.ts` (com os guardas de papel) e o `app.routes.ts` as carrega com `loadChildren`, dentro do layout certo: `AuthLayout` para o acesso, `MainLayout` para o app, e sem layout para o totem e o painel da TV.
 
 ## Testes e build
 
