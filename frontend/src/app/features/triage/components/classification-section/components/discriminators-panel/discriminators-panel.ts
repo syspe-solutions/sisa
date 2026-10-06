@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { DiscriminatorGroup, ManchesterGroup } from '../../../../triage-form';
+import { DiscriminatorGroup, ManchesterGroup } from '../../../../models/triage-form';
 
 @Component({
   selector: 'app-discriminators-panel',

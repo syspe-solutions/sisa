@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { Icon } from '../../../../shared/ui/icon/icon';
-import { NAV_ITEMS, SectionId } from '../../triage-form';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { NAV_ITEMS, SectionId } from '../../models/triage-form';
 
 @Component({
   selector: 'app-triage-nav',

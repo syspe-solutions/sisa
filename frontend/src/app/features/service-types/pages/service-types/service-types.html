@@ -1,0 +1,83 @@
+<app-page-header title="Tipos de atendimento">
+</app-page-header>
+
+<div class="page-shell">
+  <section app-section-card title="Novo tipo de atendimento">
+    <form class="create-row" [formGroup]="createForm" (ngSubmit)="create()">
+      <app-field label="Código">
+        <input class="input mono" formControlName="code" placeholder="PED" maxlength="20" autocomplete="off" />
+      </app-field>
+      <app-field label="Nome">
+        <input class="input" formControlName="name" placeholder="Pediatria" autocomplete="off" />
+      </app-field>
+      <button type="submit" class="btn btn-primary" [disabled]="creating()">
+        <app-icon name="add" />
+        {{ creating() ? 'Criando…' : 'Adicionar' }}
+      </button>
+    </form>
+    @if (createError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+  </section>
+
+  <section app-section-card title="Tipos cadastrados" class="list-card">
+    @if (loadError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+    @if (serviceTypes(); as list) {
+      @if (list.length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th><span class="visually-hidden">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (serviceType of list; track serviceType.id) {
+                <tr>
+                  <td class="mono cell-title" data-label="Código">{{ serviceType.code }}</td>
+                  <td data-label="Nome">
+                    @if (editingId() === serviceType.id) {
+                      <input class="input" [formControl]="renameControl" aria-label="Novo nome"
+                        (keydown.enter)="rename(serviceType)" (keydown.escape)="cancelRename()" />
+                    } @else {
+                      {{ serviceType.name }}
+                    }
+                  </td>
+                  <td class="actions">
+                    @if (editingId() === serviceType.id) {
+                      <button type="button" class="btn btn-primary btn-sm" [disabled]="busyId() === serviceType.id"
+                        (click)="rename(serviceType)">Salvar</button>
+                      <button type="button" class="btn btn-outline btn-sm" (click)="cancelRename()">Cancelar</button>
+                    } @else if (confirmingDeleteId() === serviceType.id) {
+                      <span class="confirm-text">Remover?</span>
+                      <button type="button" class="btn btn-danger btn-sm" [disabled]="busyId() === serviceType.id"
+                        (click)="delete(serviceType)">Remover</button>
+                      <button type="button" class="btn btn-outline btn-sm" (click)="cancelDelete()">Cancelar</button>
+                    } @else {
+                      <button type="button" class="btn btn-outline btn-sm" (click)="startRename(serviceType)">
+                        <app-icon name="edit" />
+                        Renomear
+                      </button>
+                      <button type="button" class="btn btn-outline btn-sm" (click)="askDelete(serviceType)">
+                        <app-icon name="delete" />
+                        Remover
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state">Nenhum tipo de atendimento cadastrado.</p>
+      }
+    } @else if (!loadError()) {
+      <p class="empty-state">Carregando…</p>
+    }
+  </section>
+</div>

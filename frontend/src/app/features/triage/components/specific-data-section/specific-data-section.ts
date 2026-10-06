@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { Field } from '../../../../shared/ui/field/field';
-import { Icon } from '../../../../shared/ui/icon/icon';
-import { ASSOCIATED_COMPLAINTS_LABELS, SpecificGroup } from '../../triage-form';
+import { Field } from '../../../../shared/components/field/field';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { ASSOCIATED_COMPLAINTS_LABELS, SpecificGroup } from '../../models/triage-form';
 
 @Component({
   selector: 'app-specific-data-section',

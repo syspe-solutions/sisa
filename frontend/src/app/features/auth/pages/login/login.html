@@ -1,0 +1,51 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <header>
+    <h1>Entrar</h1>
+    <p class="lead">Use o e-mail e a senha da sua conta.</p>
+  </header>
+
+  @if (sessionExpired && !error()) {
+    <p class="notice" role="status">
+      <app-icon name="schedule" />
+      Sua sessão expirou. Entre novamente para continuar.
+    </p>
+  }
+
+  <app-field label="E-mail">
+    <input
+      class="input"
+      type="email"
+      formControlName="email"
+      autocomplete="username"
+      placeholder="nome@clinica.com"
+      autofocus
+    />
+  </app-field>
+
+  <app-field label="Senha">
+    <input
+      class="input"
+      [type]="showPassword() ? 'text' : 'password'"
+      formControlName="password"
+      autocomplete="current-password"
+    />
+  </app-field>
+
+  <label class="check show-password">
+    <input type="checkbox" [checked]="showPassword()" (change)="showPassword.set($any($event.target).checked)" />
+    Mostrar senha
+  </label>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">
+      <app-icon name="error" />
+      {{ message }}
+    </p>
+  }
+
+  <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+    {{ submitting() ? 'Entrando…' : 'Entrar' }}
+  </button>
+
+  <p class="help">Não tem acesso ou esqueceu a senha? Fale com o administrador do sistema.</p>
+</form>

@@ -1,0 +1,192 @@
+<app-page-header title="Usuários">
+</app-page-header>
+
+<div class="page-shell">
+  <section app-section-card>
+    <div class="toolbar">
+      <div class="toolbar-filters">
+        <input
+          class="input search"
+          type="search"
+          placeholder="Buscar por nome ou e-mail"
+          aria-label="Buscar usuário"
+          autocomplete="off"
+          (input)="onSearch($any($event.target).value)"
+        />
+        <select class="select" aria-label="Filtrar por status" (change)="onStatusChange($any($event.target).value)">
+          <option value="all">Todos</option>
+          <option value="active">Ativos</option>
+          <option value="inactive">Inativos</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="openCreate()">
+        <app-icon name="person_add" />
+        Novo usuário
+      </button>
+    </div>
+
+    @if (listError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+
+    @if (result(); as page) {
+      @if (page.items.length) {
+        <div class="table-wrap" [class.is-loading]="loading()">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Usuário</th>
+                <th>Papéis</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of page.items; track user.id) {
+                <tr>
+                  <td data-label="Usuário">
+                    <div class="cell-title">
+                      {{ user.name }}
+                      @if (user.id === myId()) {
+                        <span class="you">você</span>
+                      }
+                    </div>
+                    <div class="cell-sub">{{ user.email }}</div>
+                  </td>
+                  <td data-label="Papéis">
+                    @if (user.roles.length) {
+                      <div class="chips">
+                        @for (role of user.roles; track role.id) {
+                          <span class="chip">{{ role.name }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="muted">Sem papel — sem acesso</span>
+                    }
+                  </td>
+                  <td data-label="Status">
+                    <span class="badge" [class.badge-off]="!user.active">
+                      {{ user.active ? 'Ativo' : 'Inativo' }}
+                    </span>
+                    @if (user.mustChangePassword) {
+                      <span class="badge badge-warn" title="Ainda usa a senha provisória">Senha provisória</span>
+                    }
+                  </td>
+                  <td class="actions">
+                    @if (confirmingDeactivate() === user.id) {
+                      <span class="confirm-text">Desativar o acesso?</span>
+                      <button type="button" class="btn btn-danger btn-sm" [disabled]="busyUserId() === user.id"
+                        (click)="deactivate(user)">Desativar</button>
+                      <button type="button" class="btn btn-outline btn-sm" (click)="cancelDeactivate()">Cancelar</button>
+                    } @else {
+                      <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(user)">
+                        <app-icon name="edit" />
+                        Editar
+                      </button>
+                      @if (user.active) {
+                        <button type="button" class="btn btn-outline btn-sm" [disabled]="user.id === myId()"
+                          [attr.title]="user.id === myId() ? 'Você não pode desativar a sua própria conta' : null"
+                          (click)="askDeactivate(user)">
+                          <app-icon name="person_off" />
+                          Desativar
+                        </button>
+                      } @else {
+                        <button type="button" class="btn btn-outline btn-sm" [disabled]="busyUserId() === user.id"
+                          (click)="activate(user)">
+                          <app-icon name="how_to_reg" />
+                          Reativar
+                        </button>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading()) {
+        <p class="empty-state">Nenhum usuário encontrado.</p>
+      }
+      <app-pagination
+        [page]="page.page"
+        [totalPages]="page.totalPages"
+        [totalElements]="page.totalElements"
+        (pageChange)="load($event)"
+      />
+    } @else if (loading()) {
+      <p class="empty-state">Carregando…</p>
+    }
+  </section>
+</div>
+
+@if (panel(); as current) {
+  <app-side-panel
+    [title]="panelTitle()"
+    [subtitle]="current.mode === 'edit' ? current.user.email : 'A pessoa entra com este e-mail e a senha provisória'"
+    (closed)="closePanel()"
+  >
+    <form class="form-stack" [formGroup]="form" (ngSubmit)="save()">
+      <app-field label="Nome">
+        <input class="input" formControlName="name" placeholder="Nome completo" autocomplete="off" />
+      </app-field>
+      <app-field label="E-mail de login">
+        <input class="input" type="email" formControlName="email" placeholder="nome@clinica.com" autocomplete="off" />
+      </app-field>
+      <div class="grid cols-2">
+        <app-field label="CPF (opcional)">
+          <input class="input mono" formControlName="cpf" appCpfMask placeholder="000.000.000-00"
+            inputmode="numeric" autocomplete="off" />
+        </app-field>
+        <app-field label="Registro profissional">
+          <input class="input" formControlName="licenseNumber" placeholder="COREN-SP 123456" autocomplete="off" />
+        </app-field>
+      </div>
+
+      @if (!editing()) {
+        <app-field label="Senha provisória">
+          <input class="input" type="text" formControlName="temporaryPassword" autocomplete="off"
+            [attr.placeholder]="'Mínimo de ' + minPasswordLength + ' caracteres'" />
+        </app-field>
+        <p class="hint">A pessoa precisa trocá-la no primeiro acesso. Combine uma senha única e repasse com segurança.</p>
+      }
+
+      <fieldset class="roles">
+        <legend>Papéis</legend>
+        @for (role of roles(); track role.id) {
+          <label class="check">
+            <input type="checkbox" [checked]="hasRole(role.id)" (change)="toggleRole(role.id, $any($event.target).checked)" />
+            {{ role.name }}
+          </label>
+        } @empty {
+          <p class="hint">Nenhum papel disponível.</p>
+        }
+        <p class="hint">Sem nenhum papel, a pessoa entra mas não acessa as telas de gestão.</p>
+      </fieldset>
+
+      @if (formError(); as message) {
+        <p class="error-text" role="alert">{{ message }}</p>
+      }
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" (click)="closePanel()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+
+    @if (current.mode === 'edit') {
+      <section class="reset" aria-label="Redefinir senha">
+        <h3>Redefinir senha</h3>
+        <p class="hint">Define uma nova senha provisória. A pessoa precisará trocá-la no próximo acesso.</p>
+        <div class="reset-row">
+          <input class="input" type="text" [formControl]="resetPasswordControl" autocomplete="off"
+            aria-label="Nova senha provisória" [attr.placeholder]="'Mínimo de ' + minPasswordLength + ' caracteres'" />
+          <button type="button" class="btn btn-outline" [disabled]="resettingPassword()"
+            (click)="resetPassword(current.user)">
+            {{ resettingPassword() ? 'Salvando…' : 'Redefinir' }}
+          </button>
+        </div>
+      </section>
+    }
+  </app-side-panel>
+}

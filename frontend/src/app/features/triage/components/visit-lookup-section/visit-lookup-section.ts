@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 
-import { ReceptionApi } from '../../../../shared/api/reception-api';
-import { VisitResponse } from '../../../../shared/api/reception-api.types';
-import { Field } from '../../../../shared/ui/field/field';
-import { Icon } from '../../../../shared/ui/icon/icon';
+import { VisitApi } from '../../../../shared/data-access/visit-api';
+import { VisitResponse } from '../../../../shared/data-access/visit-api.types';
+import { Field } from '../../../../shared/components/field/field';
+import { Icon } from '../../../../shared/components/icon/icon';
 
 @Component({
   selector: 'app-visit-lookup-section',
@@ -14,7 +14,7 @@ import { Icon } from '../../../../shared/ui/icon/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VisitLookupSection {
-  private readonly receptionApi = inject(ReceptionApi);
+  private readonly receptionApi = inject(VisitApi);
 
   protected readonly code = signal('');
   protected readonly loading = signal(false);

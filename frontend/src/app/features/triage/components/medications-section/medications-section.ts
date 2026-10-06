@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 
-import { Field } from '../../../../shared/ui/field/field';
-import { Icon } from '../../../../shared/ui/icon/icon';
-import { MedicationsGroup } from '../../triage-form';
+import { Field } from '../../../../shared/components/field/field';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { MedicationsGroup } from '../../models/triage-form';
 
 @Component({
   selector: 'app-medications-section',

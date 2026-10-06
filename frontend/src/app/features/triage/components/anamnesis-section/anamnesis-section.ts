@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { Field } from '../../../../shared/ui/field/field';
-import { AnamnesisGroup } from '../../triage-form';
+import { Field } from '../../../../shared/components/field/field';
+import { AnamnesisGroup } from '../../models/triage-form';
 
 @Component({
   selector: 'app-anamnesis-section',

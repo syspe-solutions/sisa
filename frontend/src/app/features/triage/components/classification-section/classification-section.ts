@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { Field } from '../../../../shared/ui/field/field';
+import { Field } from '../../../../shared/components/field/field';
 import {
   CLASSIFICATION_INFO,
   COLOR_ORDER,
@@ -9,7 +9,7 @@ import {
   DISCRIMINATOR_GROUPS,
   FLOWCHART_OPTIONS,
   ManchesterGroup,
-} from '../../triage-form';
+} from '../../models/triage-form';
 import { FinalClassification } from './components/final-classification/final-classification';
 import { DiscriminatorsPanel } from './components/discriminators-panel/discriminators-panel';
 
