@@ -1,13 +1,13 @@
 <div [formGroup]="group()">
   @if (show()) {
-    <div class="grid cols-3">
+    <div class="grid grid--cols-3">
       <app-field label="Data da Última Menstruação (DUM)">
         <input class="input mono" type="date" formControlName="lmp" />
       </app-field>
 
-      <div class="field span-2">
-        <span class="group-label">Possibilidade de Gravidez</span>
-        <div class="inline-radio">
+      <div class="grid__item--span-2">
+        <span class="specific-data__group-label">Possibilidade de Gravidez</span>
+        <div class="specific-data__radios">
           <label class="radio-option">
             <input type="radio" name="pregnancy" formControlName="pregnancy" value="Sim" />
             Sim
@@ -28,8 +28,8 @@
       </div>
     </div>
 
-    <div class="complaints-block">
-      <span class="group-label">Queixas Associadas</span>
+    <div class="specific-data__complaints">
+      <span class="specific-data__group-label">Queixas Associadas</span>
       <div class="check-grid" formArrayName="complaints">
         @for (label of complaintsLabels; track label; let i = $index) {
           <label class="check">
@@ -38,14 +38,14 @@
           </label>
         }
       </div>
-      <app-field label="Outras queixas associadas" class="other-field">
+      <app-field label="Outras queixas associadas" class="specific-data__other">
         <input class="input" formControlName="otherComplaints" />
       </app-field>
     </div>
   } @else {
-    <div class="conditional-off">
+    <div class="specific-data__off">
       <app-icon name="info" />
-      <span>Não aplicável ao perfil informado na identificação (sexo/idade).</span>
+      <span class="specific-data__off-text">Não aplicável ao perfil informado na identificação (sexo/idade).</span>
       <label class="check">
         <input type="checkbox" formControlName="forceDisplay" />
         Exibir mesmo assim

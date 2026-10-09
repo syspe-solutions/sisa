@@ -1,9 +1,9 @@
-<div class="grid cols-2" [formGroup]="group()">
-  <app-field label="Queixa Principal" class="span-2">
+<div class="grid grid--cols-2" [formGroup]="group()">
+  <app-field label="Queixa Principal" class="grid__item--span-2">
     <input class="input" formControlName="complaint" placeholder="Ex.: dor no peito, falta de ar, febre..." />
   </app-field>
 
-  <app-field label="História da Doença Atual" class="span-2">
+  <app-field label="História da Doença Atual" class="grid__item--span-2">
     <textarea
       class="textarea"
       rows="3"

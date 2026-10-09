@@ -1,14 +1,14 @@
 <div [formGroup]="group()">
   @for (riskGroup of groups(); track riskGroup.color; let first = $first) {
-    <details class="disc-group" [attr.data-color]="riskGroup.color" [open]="first">
-      <summary>
-        <span class="summary-label">
-          <span class="swatch" [attr.data-color]="riskGroup.color"></span>
+    <details class="discriminators-panel__group" [open]="first">
+      <summary class="discriminators-panel__summary">
+        <span class="discriminators-panel__label" [class]="'discriminators-panel__label--' + riskGroup.color">
+          <span class="discriminators-panel__swatch" [class]="'discriminators-panel__swatch--' + riskGroup.color"></span>
           {{ riskGroup.label }}
         </span>
-        <span class="chevron">⌄</span>
+        <span class="discriminators-panel__chevron">⌄</span>
       </summary>
-      <div class="disc-list" [formArrayName]="riskGroup.color">
+      <div class="discriminators-panel__list" [formArrayName]="riskGroup.color">
         @for (item of riskGroup.items; track item; let i = $index) {
           <label class="check">
             <input type="checkbox" [formControlName]="i" />

@@ -2,75 +2,80 @@
   display: block;
 }
 
-.page-shell {
+.users {
   width: 100%;
-}
 
-.is-loading {
-  opacity: 0.6;
-  transition: opacity 0.15s ease;
-}
+  &__you {
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-subtle);
+    color: var(--color-text-faint);
+    font-size: 11px;
+    font-weight: 700;
+  }
 
-.you {
-  margin-left: 6px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--color-border-subtle);
-  color: var(--color-text-faint);
-  font-size: 11px;
-  font-weight: 700;
-}
+  &__confirm-text {
+    margin-right: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--red);
+  }
 
-.confirm-text {
-  margin-right: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--red);
-}
+  &__actions .btn + .btn {
+    margin-left: 6px;
+  }
 
-.actions .btn + .btn {
-  margin-left: 6px;
-}
+  &__roles {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
 
-.roles {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-
-  legend {
+  &__roles-legend {
     padding: 0 6px;
     font-size: 12.5px;
     font-weight: 600;
     color: var(--color-text-faint);
   }
 
-  .hint {
+  &__roles-hint {
     margin: 0;
   }
-}
 
-.reset {
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border-subtle);
+  &__reset {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
 
-  h3 {
+  &__reset-title {
     margin: 0 0 6px;
     font-family: var(--font-display);
     font-size: 15px;
   }
-}
 
-.reset-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
+  &__reset-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
 
-  .input {
+  &__reset-input {
     flex: 1;
   }
+}
+
+.toolbar {
+  display: flex;
+}
+
+.toolbar__filters {
+  display: flex;
+  width: fit-content;
+  gap: 8px;
 }

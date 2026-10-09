@@ -1,39 +1,39 @@
-<div class="screen">
+<div class="totem">
   @if (ticket(); as t) {
-    <button type="button" class="confirmation" (click)="reset()">
-      <span class="confirmation-title">Retire sua ficha</span>
-      <span class="confirmation-code mono">{{ t.code }}</span>
-      <span class="confirmation-service">{{ t.serviceTypeName }}</span>
-      <span class="confirmation-hint">
+    <button type="button" class="totem__confirmation" (click)="reset()">
+      <span class="totem__confirmation-title">Retire sua ficha</span>
+      <span class="totem__confirmation-code mono">{{ t.code }}</span>
+      <span class="totem__confirmation-service">{{ t.serviceTypeName }}</span>
+      <span class="totem__confirmation-hint">
         Dirija-se à recepção com a ficha e aguarde ser chamado(a) no painel.
       </span>
-      <span class="confirmation-reset">Toque para nova ficha</span>
+      <span class="totem__confirmation-reset">Toque para nova ficha</span>
     </button>
   } @else if (loading()) {
-    <p class="status">Carregando…</p>
+    <p class="totem__status">Carregando…</p>
   } @else {
-    <header class="prompt">
-      <app-brand />
-      <p>Toque no atendimento que você procura para retirar sua senha</p>
+    <header class="totem__prompt">
+      <img class="totem__logo" src="logo/icon_blue_with_text.svg" alt="SISA" width="149" height="40" />
+      <p class="totem__prompt-text">Toque no atendimento que você procura para retirar sua senha</p>
     </header>
-    <div class="grid">
+    <div class="totem__grid">
       @for (serviceType of serviceTypes(); track serviceType.id) {
         <button
           type="button"
-          class="quadrant"
+          class="totem__quadrant"
           [disabled]="issuing()"
           (click)="issue(serviceType)"
         >
           <app-icon [name]="iconFor(serviceType)" />
-          <span class="quadrant-label">{{ serviceType.name }}</span>
+          <span class="totem__quadrant-label">{{ serviceType.name }}</span>
         </button>
       }
     </div>
     @if (error(); as message) {
-      <div class="error-banner" role="alert">
+      <div class="totem__error" role="alert">
         <span>{{ message }}</span>
         @if (!serviceTypes().length) {
-          <button type="button" (click)="loadServiceTypes()">Tentar novamente</button>
+          <button type="button" class="totem__error-retry" (click)="loadServiceTypes()">Tentar novamente</button>
         }
       </div>
     }
@@ -43,12 +43,12 @@
 <!-- Printed ticket: hidden on screen, the only thing visible when printing (80 mm thermal paper). -->
 @if (ticket(); as t) {
   <article class="ticket-sheet">
-    <h1>SISA</h1>
-    <p class="sheet-label">Senha</p>
-    <p class="sheet-code">{{ t.code }}</p>
-    <p class="sheet-service">{{ t.serviceTypeName }}</p>
-    <p class="sheet-time">{{ t.issuedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
-    <p class="sheet-hint">
+    <img class="ticket-sheet__brand" src="logo/icon_blue_with_text.svg" alt="SISA" width="149" height="40" />
+    <p class="ticket-sheet__label">Senha</p>
+    <p class="ticket-sheet__code">{{ t.code }}</p>
+    <p class="ticket-sheet__service">{{ t.serviceTypeName }}</p>
+    <p class="ticket-sheet__time">{{ t.issuedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+    <p class="ticket-sheet__hint">
       Dirija-se à recepção com esta ficha para o cadastro e aguarde ser chamado(a) no painel.
     </p>
   </article>

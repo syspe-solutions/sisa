@@ -2,27 +2,27 @@
   display: block;
 }
 
-.bp-group {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 4px 8px;
+.vital-signs {
+  &__bp-group {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 4px 8px;
 
-  app-field {
-    flex: 1 1 130px;
-    min-width: 130px;
+    app-field {
+      flex: 1 1 130px;
+      min-width: 130px;
+    }
   }
-}
 
-.bp-slash {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  color: var(--color-text-faint);
-  padding-bottom: 12px;
-}
+  &__bp-slash {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--color-text-faint);
+    padding-bottom: 12px;
 
-@media (max-width: 360px) {
-  .bp-slash {
-    display: none;
+    @media (max-width: 360px) {
+      display: none;
+    }
   }
 }

@@ -1,28 +1,28 @@
 <app-page-header title="Tipos de atendimento">
 </app-page-header>
 
-<div class="page-shell">
+<div class="service-types">
   <section app-section-card title="Novo tipo de atendimento">
-    <form class="create-row" [formGroup]="createForm" (ngSubmit)="create()">
+    <form class="service-types__create-row" [formGroup]="createForm" (ngSubmit)="create()">
       <app-field label="Código">
         <input class="input mono" formControlName="code" placeholder="PED" maxlength="20" autocomplete="off" />
       </app-field>
       <app-field label="Nome">
         <input class="input" formControlName="name" placeholder="Pediatria" autocomplete="off" />
       </app-field>
-      <button type="submit" class="btn btn-primary" [disabled]="creating()">
+      <button type="submit" class="btn btn--primary" [disabled]="creating()">
         <app-icon name="add" />
         {{ creating() ? 'Criando…' : 'Adicionar' }}
       </button>
     </form>
     @if (createError(); as message) {
-      <p class="error-text" role="alert">{{ message }}</p>
+      <p class="error-text service-types__error" role="alert">{{ message }}</p>
     }
   </section>
 
-  <section app-section-card title="Tipos cadastrados" class="list-card">
+  <section app-section-card title="Tipos cadastrados">
     @if (loadError(); as message) {
-      <p class="error-text" role="alert">{{ message }}</p>
+      <p class="error-text service-types__error" role="alert">{{ message }}</p>
     }
     @if (serviceTypes(); as list) {
       @if (list.length) {
@@ -38,7 +38,7 @@
             <tbody>
               @for (serviceType of list; track serviceType.id) {
                 <tr>
-                  <td class="mono cell-title" data-label="Código">{{ serviceType.code }}</td>
+                  <td class="mono table__title" data-label="Código">{{ serviceType.code }}</td>
                   <td data-label="Nome">
                     @if (editingId() === serviceType.id) {
                       <input class="input" [formControl]="renameControl" aria-label="Novo nome"
@@ -47,22 +47,22 @@
                       {{ serviceType.name }}
                     }
                   </td>
-                  <td class="actions">
+                  <td class="table__actions service-types__actions">
                     @if (editingId() === serviceType.id) {
-                      <button type="button" class="btn btn-primary btn-sm" [disabled]="busyId() === serviceType.id"
+                      <button type="button" class="btn btn--primary btn--sm" [disabled]="busyId() === serviceType.id"
                         (click)="rename(serviceType)">Salvar</button>
-                      <button type="button" class="btn btn-outline btn-sm" (click)="cancelRename()">Cancelar</button>
+                      <button type="button" class="btn btn--outline btn--sm" (click)="cancelRename()">Cancelar</button>
                     } @else if (confirmingDeleteId() === serviceType.id) {
-                      <span class="confirm-text">Remover?</span>
-                      <button type="button" class="btn btn-danger btn-sm" [disabled]="busyId() === serviceType.id"
+                      <span class="service-types__confirm-text">Remover?</span>
+                      <button type="button" class="btn btn--danger btn--sm" [disabled]="busyId() === serviceType.id"
                         (click)="delete(serviceType)">Remover</button>
-                      <button type="button" class="btn btn-outline btn-sm" (click)="cancelDelete()">Cancelar</button>
+                      <button type="button" class="btn btn--outline btn--sm" (click)="cancelDelete()">Cancelar</button>
                     } @else {
-                      <button type="button" class="btn btn-outline btn-sm" (click)="startRename(serviceType)">
+                      <button type="button" class="btn btn--outline btn--sm" (click)="startRename(serviceType)">
                         <app-icon name="edit" />
                         Renomear
                       </button>
-                      <button type="button" class="btn btn-outline btn-sm" (click)="askDelete(serviceType)">
+                      <button type="button" class="btn btn--outline btn--sm" (click)="askDelete(serviceType)">
                         <app-icon name="delete" />
                         Remover
                       </button>

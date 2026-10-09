@@ -5,7 +5,7 @@
   </label>
 
   @if (!group().controls.denies.value) {
-    <div class="repeat-list" formArrayName="items">
+    <div class="repeat-list repeat-list--spaced" formArrayName="items">
       @for (row of items.controls; track row; let i = $index) {
         <div class="repeat-row" [formGroupName]="i">
           <app-field label="Alergia (medicamentosa, alimentar, outra)">
@@ -14,13 +14,13 @@
           <app-field label="Reação apresentada">
             <input class="input" formControlName="reaction" placeholder="Ex.: urticária, anafilaxia" />
           </app-field>
-          <button type="button" class="btn-icon" title="Remover" aria-label="Remover" (click)="remove(i)">
+          <button type="button" class="btn btn--icon" title="Remover" aria-label="Remover" (click)="remove(i)">
             <app-icon name="close" />
           </button>
         </div>
       }
     </div>
-    <button type="button" class="btn btn-outline" (click)="add()">
+    <button type="button" class="btn btn--outline" (click)="add()">
       <app-icon name="add" />
       Adicionar alergia
     </button>

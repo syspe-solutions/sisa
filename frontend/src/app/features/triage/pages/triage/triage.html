@@ -3,14 +3,14 @@
 >
 </app-page-header>
 
-<div class="app-shell">
+<div class="triage">
   <app-triage-nav
     [activeSection]="activeSection()"
     [sectionTouched]="sectionTouched()"
     [progress]="progress()"
   />
 
-  <main class="form-column">
+  <main class="triage__form">
     <section app-section-card id="sec-id" title="Ficha do Paciente">
       <app-visit-lookup-section (found)="onVisitFound($event)" (cleared)="onVisitCleared()" />
     </section>
@@ -60,6 +60,6 @@
       />
     </section>
 
-    <footer class="foot-note">Ficha de apoio à triagem clínica — dados mantidos apenas nesta sessão do navegador.</footer>
+    <footer class="triage__foot-note">Ficha de apoio à triagem clínica — dados mantidos apenas nesta sessão do navegador.</footer>
   </main>
 </div>

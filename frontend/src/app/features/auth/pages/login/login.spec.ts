@@ -130,6 +130,6 @@ describe('Login', () => {
   it('explains when the session has expired', async () => {
     const { host } = await setup({ expired: '1' });
 
-    expect(host.querySelector('.notice')!.textContent).toContain('sessão expirou');
+    expect(host.querySelector('.login__message--notice')!.textContent).toContain('sessão expirou');
   });
 });

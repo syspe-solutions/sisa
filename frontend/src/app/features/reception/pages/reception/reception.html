@@ -3,14 +3,14 @@
 >
 </app-page-header>
 
-<div class="page-shell">
+<div class="reception">
   @if (lastVisit(); as last) {
     <section app-section-card title="Ficha emitida">
-      <div class="ticket-panel">
-        <span class="ticket-code">{{ last.visit.callCode }}</span>
-        <span class="ticket-patient">{{ last.patientName }}</span>
-        <span class="ticket-time">Entrada às {{ last.visit.arrivedAt | date: 'HH:mm' }}</span>
-        <button type="button" class="btn btn-primary" (click)="newCheckIn()">
+      <div class="reception__ticket">
+        <span class="reception__ticket-code">{{ last.visit.callCode }}</span>
+        <span class="reception__ticket-patient">{{ last.patientName }}</span>
+        <span class="reception__ticket-time">Entrada às {{ last.visit.arrivedAt | date: 'HH:mm' }}</span>
+        <button type="button" class="btn btn--primary" (click)="newCheckIn()">
           Registrar próximo paciente
         </button>
       </div>
@@ -33,7 +33,7 @@
           <input class="input mono" formControlName="cpf" placeholder="000.000.000-00" autocomplete="off" />
         </app-field>
 
-        <app-field label="Nome do Paciente" class="span-2">
+        <app-field label="Nome do Paciente" class="grid__item--span-2">
           <input class="input" formControlName="patientName" placeholder="Nome completo" autocomplete="off" />
         </app-field>
 
@@ -50,7 +50,7 @@
           </select>
         </app-field>
 
-        <app-field label="Tipo de Atendimento" class="span-2">
+        <app-field label="Tipo de Atendimento" class="grid__item--span-2">
           <select class="select" formControlName="serviceTypeCode">
             <option value="">Selecione</option>
             @for (serviceType of serviceTypes(); track serviceType.id) {
@@ -59,11 +59,11 @@
           </select>
         </app-field>
 
-        <div class="span-2 form-footer">
+        <div class="reception__footer grid__item--span-2">
           @if (submitError(); as error) {
             <p class="error-text">{{ error }}</p>
           }
-          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          <button type="submit" class="btn btn--primary" [disabled]="saving()">
             {{ saving() ? 'Emitindo...' : 'Emitir Ficha' }}
           </button>
         </div>

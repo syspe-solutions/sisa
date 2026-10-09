@@ -9,27 +9,14 @@
   margin-bottom: 16px;
 }
 
-.toolbar-filters {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex: 1;
-
-  .search {
-    flex: 1;
-    min-width: 220px;
-    max-width: 360px;
-  }
-
-  .select {
-    width: auto;
-    min-width: 140px;
-  }
-}
 
 .table-wrap {
   overflow-x: auto;
+
+  &--loading {
+    opacity: 0.6;
+    transition: opacity 0.15s ease;
+  }
 }
 
 .table {
@@ -49,11 +36,11 @@
     white-space: nowrap;
 
     &:first-child {
-      border-top-left-radius: var(--radius-sm);
+      border-top-left-radius: var(--radius);
     }
 
     &:last-child {
-      border-top-right-radius: var(--radius-sm);
+      border-top-right-radius: var(--radius);
     }
   }
 
@@ -67,24 +54,24 @@
     background: var(--color-hover);
   }
 
-  .actions {
+  &__actions {
     text-align: right;
     white-space: nowrap;
   }
 
-  .muted {
+  &__muted {
     color: var(--color-text-faint);
   }
-}
 
-.cell-title {
-  font-weight: 600;
-}
+  &__title {
+    font-weight: 600;
+  }
 
-.cell-sub {
-  font-size: 12.5px;
-  color: var(--color-text-faint);
-  overflow-wrap: anywhere;
+  &__sub {
+    font-size: 12.5px;
+    color: var(--color-text-faint);
+    overflow-wrap: anywhere;
+  }
 }
 
 .chips {
@@ -95,7 +82,7 @@
 
 .chip {
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary-soft);
   color: var(--color-primary-dark);
   font-size: 12px;
@@ -105,21 +92,21 @@
 .badge {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--green-soft);
   color: var(--green);
   font-size: 12px;
   font-weight: 700;
 
-  &.badge-off {
+  &--off {
     background: var(--color-border-subtle);
     color: var(--color-text-faint);
   }
 
-  &.badge-warn {
+  &--warn {
     margin-left: 6px;
     background: var(--yellow-soft);
-    color: #7a5a00;
+    color: var(--yellow-800);
   }
 }
 
@@ -140,20 +127,6 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 6px;
-}
-
-.btn-danger {
-  background: var(--red);
-  color: #fff;
-
-  &:hover:not(:disabled) {
-    background: color-mix(in oklch, var(--red) 85%, black);
-  }
-}
-
-.btn-sm {
-  padding: 6px 12px;
-  font-size: 13px;
 }
 
 .error-text {
@@ -236,7 +209,8 @@
       }
     }
 
-    .actions {
+    // td-qualified so it still outranks the `td` display rules above.
+    td#{&}__actions {
       justify-content: flex-end;
       flex-wrap: wrap;
       white-space: normal;

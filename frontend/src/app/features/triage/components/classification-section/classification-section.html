@@ -1,5 +1,5 @@
 <div [formGroup]="group()">
-  <app-field label="Fluxograma de Sintomas" class="flowchart-field">
+  <app-field label="Fluxograma de Sintomas" class="classification__flowchart">
     <select class="select" formControlName="flowchart">
       <option value="">Selecione o fluxograma...</option>
       @for (option of flowchartOptions; track option) {

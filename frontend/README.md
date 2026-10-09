@@ -76,6 +76,14 @@ Uma feature **nunca** importa outra, nem o `layout`. Se duas precisam do mesmo c
 pnpm check:arch
 ```
 
+### Convenção de CSS (BEM)
+
+- **Bloco** = nome do componente sem o prefixo `app-` (`.side-panel`, `.service-types`); o elemento raiz do template leva a classe do bloco, e `:host` só define `display`.
+- **Elemento** = `bloco__elemento`, sempre plano (nunca `a__b__c`); **modificador** = `bloco--estado` ou `bloco__elemento--estado`, aplicado junto da classe base (`class="btn btn--primary"`).
+- Estilos de componente usam apenas classes (sem seletores de tag nem `data-*` para variação visual); no SCSS, `&__x` e `&--y` aninhados dentro do bloco.
+- Blocos globais reutilizáveis ficam em `src/styles` (`btn`, `input`, `select`, `check`, `table`, `toolbar`, `badge`, `grid`...). Utilitários sem prefixo: `mono`, `visually-hidden`.
+- Exceção: dentro de `.table`, `thead`/`th`/`td` continuam estilizados por tag.
+
 ### Rotas
 
 Cada feature declara as próprias rotas em `<feature>.routes.ts` (com os guardas de papel) e o `app.routes.ts` as carrega com `loadChildren`, dentro do layout certo: `AuthLayout` para o acesso, `MainLayout` para o app, e sem layout para o totem e o painel da TV.

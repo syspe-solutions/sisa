@@ -1,15 +1,15 @@
 @if (visit(); as v) {
-  <div class="lookup-found">
+  <div class="visit-lookup__found">
     <app-icon name="check_circle" />
-    <div class="lookup-found-text">
-      <span class="lookup-found-name">{{ v.patientName }}</span>
-      <span class="lookup-found-code">Ficha {{ v.callCode }}</span>
+    <div class="visit-lookup__found-text">
+      <span class="visit-lookup__found-name">{{ v.patientName }}</span>
+      <span class="visit-lookup__found-code">Ficha {{ v.callCode }}</span>
     </div>
-    <button type="button" class="btn btn-outline" (click)="reset()">Trocar</button>
+    <button type="button" class="btn btn--outline" (click)="reset()">Trocar</button>
   </div>
 } @else {
-  <div class="lookup-form">
-    <app-field label="Código da Ficha" class="lookup-field">
+  <div class="visit-lookup__form">
+    <app-field label="Código da Ficha" class="visit-lookup__field">
       <input
         class="input mono"
         [value]="code()"
@@ -21,11 +21,11 @@
         autocomplete="off"
       />
     </app-field>
-    <button type="button" class="btn btn-primary" [disabled]="loading()" (click)="search()">
+    <button type="button" class="btn btn--primary" [disabled]="loading()" (click)="search()">
       {{ loading() ? 'Buscando...' : 'Buscar' }}
     </button>
   </div>
   @if (error(); as message) {
-    <p class="error-text">{{ message }}</p>
+    <p class="error-text visit-lookup__error">{{ message }}</p>
   }
 }

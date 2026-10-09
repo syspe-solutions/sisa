@@ -4,7 +4,7 @@
     Nega comorbidades ou doenças crônicas
   </label>
 
-  <div class="check-grid" formArrayName="items">
+  <div class="check-grid comorbidities__grid" formArrayName="items">
     @for (label of labels; track label; let i = $index) {
       <label class="check">
         <input type="checkbox" [formControlName]="i" />
@@ -13,7 +13,7 @@
     }
   </div>
 
-  <app-field label="Outra(s)" class="other-field">
+  <app-field label="Outra(s)" class="comorbidities__other">
     <input class="input" formControlName="other" placeholder="Especifique, separando por vírgula" />
   </app-field>
 </div>

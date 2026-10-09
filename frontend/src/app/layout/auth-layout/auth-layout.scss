@@ -2,52 +2,51 @@
   display: block;
 }
 
-.auth-page {
+.auth-layout {
   display: grid;
-  grid-template-columns: minmax(360px, 42%) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: 100vh;
-}
 
-// The illustration bleeds off the right and bottom edges, so it fills the panel (cover) and the
-// panel carries the image's own blue, which keeps any rounding at the edges invisible.
-.art {
-  position: relative;
-  overflow: hidden;
-}
+  // The illustration takes the right half, inset from the edges so it sits clear of the viewport.
+  &__art {
+    position: relative;
+    padding: 24px;
+  }
 
-.art-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: right;
-}
+  &__art-image {
+    position: absolute;
+    inset: 24px;
+    width: calc(100% - 48px);
+    height: calc(100% - 48px);
+    border-radius: 24px;
+    object-fit: cover;
+    object-position: right top;
+  }
 
-.form-panel {
-  display: grid;
-  place-items: center;
-  padding: 32px 20px;
-  background: var(--color-surface);
-}
+  &__form-panel {
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+    background: var(--color-surface);
+  }
 
-.form-card {
-  width: min(100%, 400px);
-}
+  &__form-card {
+    width: min(100%, 400px);
+  }
 
-@media (max-width: 860px) {
-  .auth-page {
+  &__logo {
+    display: block;
+    width: auto;
+    height: 40px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 1280px) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
 
-  // On small screens the illustration shrinks to a banner so the form is on screen straight away.
-  .art {
-    height: 150px;
-  }
-
-  .form-panel {
-    align-items: start;
-    padding-top: 28px;
+    // On tablet and mobile the illustration is hidden so the form is on screen straight away.
+    &__art {
+      display: none;
+    }
   }
 }

@@ -7,7 +7,6 @@ import { ServiceTypeResponse } from '../../../../shared/data-access/service-type
 import { ApiErrorResponse } from '../../../../shared/utils/api-error';
 import { TicketApi } from '../../data-access/ticket-api';
 import { TicketResponse } from '../../data-access/ticket-api.types';
-import { Brand } from '../../../../shared/components/brand/brand';
 import { Icon } from '../../../../shared/components/icon/icon';
 
 const ICON_BY_SERVICE_CODE: Record<string, string> = {
@@ -24,7 +23,7 @@ const PRINT_DELAY_MS = 300;
 
 @Component({
   selector: 'app-totem',
-  imports: [DatePipe, Brand, Icon],
+  imports: [DatePipe, Icon],
   templateUrl: './totem.html',
   styleUrl: './totem.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

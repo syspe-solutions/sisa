@@ -3,102 +3,81 @@
   top: 20px;
   display: block;
   align-self: start;
-}
+  min-width: 0;
 
-.progress-wrap {
-  padding: 4px 16px 16px;
-}
-
-.progress-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-faint);
-  margin-bottom: 8px;
-}
-
-.progress-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-border-subtle);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-primary);
-  transition: width 0.25s ease;
-}
-
-.nav-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.nav-list a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  text-decoration: none;
-
-  .material-icons {
-    font-size: 19px;
-    color: var(--color-text-faint);
-  }
-
-  &:hover {
-    background: var(--color-border-subtle);
-  }
-
-  &.active {
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    font-weight: 600;
-
-    .material-icons {
-      color: var(--color-primary);
-    }
-  }
-
-  &.done .material-icons {
-    color: var(--color-primary);
-  }
-}
-
-@media (max-width: 860px) {
-  :host {
-    position: static;
-  }
-
-  .progress-wrap {
+  // On small screens the section list is hidden; the form just scrolls.
+  @media (max-width: 860px) {
     display: none;
   }
-
-  .nav-list {
-    flex-direction: row;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 4px;
-    padding-bottom: 4px;
-  }
-
-  .nav-list a {
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
 }
 
-@media (max-width: 480px) {
-  .nav-list a span:last-child {
-    font-size: 12.5px;
+.triage-nav {
+  &__progress {
+    padding: 4px 16px 16px;
+  }
+
+  &__progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+    margin-bottom: 8px;
+  }
+
+  &__progress-track {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-subtle);
+    overflow: hidden;
+  }
+
+  &__progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+    transition: width 0.25s ease;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    font-size: 14px;
+    text-decoration: none;
+
+    .material-icons {
+      font-size: 19px;
+      color: var(--color-text-faint);
+    }
+
+    &:hover {
+      background: var(--color-border-subtle);
+    }
+
+    &--active {
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-weight: 600;
+
+      .material-icons {
+        color: var(--color-primary);
+      }
+    }
+
+    &--done .material-icons {
+      color: var(--color-primary);
+    }
   }
 }

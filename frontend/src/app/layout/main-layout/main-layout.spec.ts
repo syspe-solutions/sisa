@@ -8,7 +8,7 @@ import { MainLayout } from './main-layout';
 
 /** Link labels without the icon ligature name that precedes them in the text. */
 function menuLabels(host: HTMLElement): string[] {
-  return Array.from(host.querySelectorAll('.sidebar .nav a')).map((a) =>
+  return Array.from(host.querySelectorAll('.sidebar__link')).map((a) =>
     (a.textContent ?? '').trim().replace(/^\S+\s+/, ''),
   );
 }
@@ -27,7 +27,7 @@ describe('MainLayout', () => {
   it('renders the routed page inside the content area', async () => {
     const host = await setup(['admin']);
 
-    expect(host.querySelector('main.content router-outlet')).toBeTruthy();
+    expect(host.querySelector('main.main-layout__content router-outlet')).toBeTruthy();
   });
 
   it('shows every menu entry to an admin', async () => {
@@ -59,13 +59,13 @@ describe('MainLayout', () => {
     const host = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
 
-    host.querySelector<HTMLButtonElement>('.menu-button')!.click();
+    host.querySelector<HTMLButtonElement>('.main-layout__menu-button')!.click();
     fixture.detectChanges();
-    expect(host.querySelector('.shell')!.classList).toContain('menu-open');
-    expect(host.querySelector('.sidebar')!.classList).toContain('open');
+    expect(host.querySelector('.main-layout')!.classList).toContain('main-layout--menu-open');
+    expect(host.querySelector('.sidebar')!.classList).toContain('sidebar--open');
 
-    host.querySelector<HTMLAnchorElement>('.sidebar .nav a')!.click();
+    host.querySelector<HTMLAnchorElement>('.sidebar__link')!.click();
     fixture.detectChanges();
-    expect(host.querySelector('.shell')!.classList).not.toContain('menu-open');
+    expect(host.querySelector('.main-layout')!.classList).not.toContain('main-layout--menu-open');
   });
 });

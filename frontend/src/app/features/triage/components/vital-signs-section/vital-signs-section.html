@@ -1,5 +1,5 @@
-<div class="grid cols-3" [formGroup]="group()">
-  <div class="bp-group span-2">
+<div class="grid grid--cols-3" [formGroup]="group()">
+  <div class="vital-signs__bp-group grid__item--span-2">
     <app-field
       label="Pressão Arterial Sistólica"
       suffix="mmHg"
@@ -7,7 +7,7 @@
     >
       <input class="input mono" type="number" formControlName="sbp" placeholder="120" />
     </app-field>
-    <span class="bp-slash">/</span>
+    <span class="vital-signs__bp-slash">/</span>
     <app-field
       label="Diastólica"
       suffix="mmHg"

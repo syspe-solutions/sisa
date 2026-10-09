@@ -1,47 +1,51 @@
-<div class="suggestion-bar">
+<div class="final-classification__suggestion">
   <app-icon name="insights" />
   <span>Sugestão do sistema:</span>
-  <strong>{{
+  <strong class="final-classification__suggestion-value">{{
     suggestedColor() ? classificationInfo()[suggestedColor()!].label.toUpperCase() : 'aguardando dados...'
   }}</strong>
-  <span class="disclaimer">Apoio à decisão — a classificação final é de responsabilidade do enfermeiro.</span>
+  <span class="final-classification__disclaimer">Apoio à decisão — a classificação final é de responsabilidade do enfermeiro.</span>
 </div>
 
-<span class="group-label">Classificação Final</span>
-<div class="class-toggle-group" role="group" aria-label="Classificação final">
+<span class="final-classification__group-label">Classificação Final</span>
+<div class="final-classification__toggles" role="group" aria-label="Classificação final">
   @for (color of colorOrder(); track color) {
     <button
       type="button"
-      class="toggle-btn"
-      [attr.data-color]="color"
-      [class.active]="finalColor() === color"
-      [class.suggested]="suggestedColor() === color && !finalColor()"
+      class="final-classification__toggle"
+      [class]="'final-classification__toggle--' + color"
+      [class.final-classification__toggle--active]="finalColor() === color"
+      [class.final-classification__toggle--suggested]="suggestedColor() === color && !finalColor()"
       [disabled]="signed()"
       (click)="selectColor.emit(color)"
     >
-      <span class="dot"></span>
-      <span class="name">{{ classificationInfo()[color].label }}</span>
+      <span class="final-classification__toggle-dot"></span>
+      <span class="final-classification__toggle-name">{{ classificationInfo()[color].label }}</span>
     </button>
   }
 </div>
 
-<div class="stamp-panel" [attr.data-color]="finalColor()" [class.locked]="signed()">
-  <div class="stamp-top">
-    <span class="stamp-dot" [attr.data-color]="finalColor()"></span>
+<div
+  class="final-classification__stamp"
+  [class]="finalColor() ? 'final-classification__stamp--' + finalColor() : ''"
+  [class.final-classification__stamp--locked]="signed()"
+>
+  <div class="final-classification__stamp-top">
+    <span class="final-classification__stamp-dot" [class]="finalColor() ? 'final-classification__stamp-dot--' + finalColor() : ''"></span>
     @if (finalColor(); as color) {
       <div>
-        <span class="label">{{ classificationInfo()[color].label }}</span>
-        <span class="sub">{{ classificationInfo()[color].sub }} — meta de {{ classificationInfo()[color].tempoAlvo }}</span>
+        <span class="final-classification__stamp-label">{{ classificationInfo()[color].label }}</span>
+        <span class="final-classification__stamp-sub">{{ classificationInfo()[color].sub }} — meta de {{ classificationInfo()[color].tempoAlvo }}</span>
       </div>
     } @else {
       <div>
-        <span class="label">Sem classificação definida</span>
-        <span class="sub">Selecione a cor final acima para registrar o tempo-alvo de atendimento</span>
+        <span class="final-classification__stamp-label">Sem classificação definida</span>
+        <span class="final-classification__stamp-sub">Selecione a cor final acima para registrar o tempo-alvo de atendimento</span>
       </div>
     }
   </div>
 
-  <div class="sign-grid" [formGroup]="group()">
+  <div class="final-classification__sign-grid" [formGroup]="group()">
     <app-field label="Enfermeiro(a) Responsável">
       <input class="input" formControlName="name" placeholder="Nome completo" />
     </app-field>
@@ -50,27 +54,27 @@
     </app-field>
   </div>
 
-  <div class="stamp-footer">
-    <div class="stamp-footer-left">
+  <div class="final-classification__stamp-footer">
+    <div class="final-classification__stamp-footer-left">
       <button
         type="button"
-        class="btn btn-outline"
+        class="btn btn--outline"
         [disabled]="!!registeredTime() || signed()"
         (click)="registerTime.emit()"
       >
         <app-icon name="schedule" />
         Registrar horário da triagem
       </button>
-      <span class="mono time-display">{{ registeredTime() }}</span>
+      <span class="mono final-classification__time">{{ registeredTime() }}</span>
     </div>
-    <div class="stamp-footer-right">
+    <div class="final-classification__stamp-footer-right">
       @if (!signed()) {
-        <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="sign.emit()">
+        <button type="button" class="btn btn--primary" [disabled]="saving()" (click)="sign.emit()">
           <app-icon [name]="saving() ? 'progress_activity' : 'draw'" />
           {{ saving() ? 'Assinando...' : 'Confirmar e assinar digitalmente' }}
         </button>
       } @else {
-        <button type="button" class="btn btn-outline" (click)="reopen.emit()">
+        <button type="button" class="btn btn--outline" (click)="reopen.emit()">
           <app-icon name="lock_open" />
           Reabrir registro
         </button>
@@ -79,11 +83,11 @@
   </div>
 
   @if (signatureError(); as error) {
-    <p class="error-text">{{ error }}</p>
+    <p class="error-text final-classification__error">{{ error }}</p>
   }
   @if (signatureCode(); as code) {
-    <div class="stamp-code">
-      <span class="line1">Documento assinado eletronicamente pelo(a) enfermeiro(a) responsável.</span><br />
+    <div class="final-classification__code">
+      <span class="final-classification__code-title">Documento assinado eletronicamente pelo(a) enfermeiro(a) responsável.</span><br />
       {{ registeredTime() }} — Classificação: {{ finalColor() ? classificationInfo()[finalColor()!].label : '' }}<br />
       Código de verificação: {{ code }}
     </div>

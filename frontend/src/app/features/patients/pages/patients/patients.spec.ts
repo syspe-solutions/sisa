@@ -73,7 +73,7 @@ describe('Patients', () => {
   });
 
   it('creates a patient with the masked CPF and reloads the list', async () => {
-    host.querySelector<HTMLButtonElement>('.toolbar .btn-primary')!.click();
+    host.querySelector<HTMLButtonElement>('.toolbar .btn--primary')!.click();
     fixture.detectChanges();
 
     const type = (selector: string, value: string) => {
@@ -104,7 +104,7 @@ describe('Patients', () => {
   });
 
   it('shows the API error inside the panel when saving fails', async () => {
-    host.querySelector<HTMLButtonElement>('.toolbar .btn-primary')!.click();
+    host.querySelector<HTMLButtonElement>('.toolbar .btn--primary')!.click();
     fixture.detectChanges();
     const type = (selector: string, value: string) => {
       const input = host.querySelector<HTMLInputElement>(selector)!;

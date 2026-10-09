@@ -4,7 +4,7 @@
 
 // Page title area. It sits on the page background (no card, no rule) so the cards below carry
 // the visual weight. It spans the full width of main.content, like the pages below it.
-.masthead {
+.page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -14,31 +14,33 @@
     flex-wrap: wrap;
     row-gap: 10px;
   }
-}
 
-h1 {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  &__title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--gray-500);
+    margin: 0;
+    padding-bottom: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
-  @media (max-width: 480px) {
-    font-size: 17px;
+    @media (max-width: 480px) {
+      font-size: 12px;
+    }
   }
-}
 
-// Projection point for page-specific controls (status badges, quick actions) — collapses
-// cleanly when a page has none.
-.masthead-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
+  // Projection point for page-specific controls (status badges, quick actions) — collapses
+  // cleanly when a page has none.
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
 
-  &:empty {
-    display: none;
+    &:empty {
+      display: none;
+    }
   }
 }

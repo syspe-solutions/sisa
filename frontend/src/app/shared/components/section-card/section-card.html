@@ -1,10 +1,10 @@
 @if (title() || idx()) {
-  <div class="section-header">
+  <div class="section-card__header">
     @if (idx(); as number) {
-      <span class="idx">{{ number }}</span>
+      <span class="section-card__idx">{{ number }}</span>
     }
     @if (title(); as text) {
-      <h2>{{ text }}</h2>
+      <h2 class="section-card__title">{{ text }}</h2>
     }
   </div>
 }

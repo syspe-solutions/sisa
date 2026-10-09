@@ -1,17 +1,17 @@
-<div class="backdrop" (click)="close()"></div>
-<aside class="panel" role="dialog" aria-modal="true" [attr.aria-label]="title()">
-  <header class="panel-header">
+<div class="side-panel__backdrop" (click)="close()"></div>
+<aside class="side-panel__dialog" role="dialog" aria-modal="true" [attr.aria-label]="title()">
+  <header class="side-panel__header">
     <div>
-      <h2>{{ title() }}</h2>
+      <h2 class="side-panel__title">{{ title() }}</h2>
       @if (subtitle(); as text) {
-        <p class="subtitle">{{ text }}</p>
+        <p class="side-panel__subtitle">{{ text }}</p>
       }
     </div>
-    <button type="button" class="btn btn-icon" (click)="close()" aria-label="Fechar">
+    <button type="button" class="btn btn--icon" (click)="close()" aria-label="Fechar">
       <app-icon name="close" />
     </button>
   </header>
-  <div class="panel-body">
+  <div class="side-panel__body">
     <ng-content />
   </div>
 </aside>

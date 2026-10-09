@@ -1,12 +1,12 @@
 <app-page-header title="Pacientes">
 </app-page-header>
 
-<div class="page-shell">
+<div class="patients">
   <section app-section-card>
     <div class="toolbar">
-      <div class="toolbar-filters">
+      <div class="toolbar__filters">
         <input
-          class="input search"
+          class="input toolbar__search"
           type="search"
           placeholder="Buscar por nome ou CPF"
           aria-label="Buscar paciente"
@@ -14,7 +14,7 @@
           (input)="onSearch($any($event.target).value)"
         />
       </div>
-      <button type="button" class="btn btn-primary" (click)="openCreate()">
+      <button type="button" class="btn btn--primary" (click)="openCreate()">
         <app-icon name="person_add" />
         Novo paciente
       </button>
@@ -26,7 +26,7 @@
 
     @if (result(); as page) {
       @if (page.items.length) {
-        <div class="table-wrap" [class.is-loading]="loading()">
+        <div class="table-wrap" [class.table-wrap--loading]="loading()">
           <table class="table">
             <thead>
               <tr>
@@ -40,12 +40,12 @@
             <tbody>
               @for (patient of page.items; track patient.id) {
                 <tr>
-                  <td class="cell-title" data-label="Paciente">{{ patient.patientName }}</td>
+                  <td class="table__title" data-label="Paciente">{{ patient.patientName }}</td>
                   <td class="mono" data-label="CPF">{{ patient.cpf }}</td>
                   <td data-label="Idade">{{ patient.age }} anos</td>
                   <td data-label="Sexo">{{ sexLabel(patient.sex) }}</td>
-                  <td class="actions">
-                    <button type="button" class="btn btn-outline btn-sm" (click)="openEdit(patient)">
+                  <td class="table__actions">
+                    <button type="button" class="btn btn--outline btn--sm" (click)="openEdit(patient)">
                       <app-icon name="edit" />
                       Abrir
                     </button>
@@ -84,7 +84,7 @@
       <app-field label="Nome do paciente">
         <input class="input" formControlName="patientName" placeholder="Nome completo" autocomplete="off" />
       </app-field>
-      <div class="grid cols-2">
+      <div class="grid grid--cols-2">
         <app-field label="Idade" suffix="anos">
           <input class="input" type="number" formControlName="age" min="0" max="130" />
         </app-field>
@@ -102,26 +102,26 @@
         <p class="error-text" role="alert">{{ message }}</p>
       }
       <div class="form-actions">
-        <button type="button" class="btn btn-outline" (click)="closePanel()">Cancelar</button>
-        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        <button type="button" class="btn btn--outline" (click)="closePanel()">Cancelar</button>
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
           {{ saving() ? 'Salvando…' : 'Salvar' }}
         </button>
       </div>
     </form>
 
     @if (current.mode === 'edit') {
-      <section class="history" aria-label="Histórico de fichas">
-        <h3>Histórico de fichas</h3>
+      <section class="patients__history" aria-label="Histórico de fichas">
+        <h3 class="patients__history-title">Histórico de fichas</h3>
         @if (visitsError(); as message) {
           <p class="error-text">{{ message }}</p>
         } @else if (visits(); as list) {
           @if (list.length) {
-            <ul class="visit-list">
+            <ul class="patients__visits">
               @for (visit of list; track visit.id) {
-                <li>
-                  <span class="visit-code mono">{{ visit.callCode }}</span>
-                  <span class="visit-service">{{ serviceTypeName(visit.serviceTypeId) }}</span>
-                  <span class="visit-time">{{ visit.arrivedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                <li class="patients__visit">
+                  <span class="patients__visit-code mono">{{ visit.callCode }}</span>
+                  <span class="patients__visit-service">{{ serviceTypeName(visit.serviceTypeId) }}</span>
+                  <span class="patients__visit-time">{{ visit.arrivedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
                 </li>
               }
             </ul>

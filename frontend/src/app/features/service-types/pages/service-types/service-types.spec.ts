@@ -41,7 +41,7 @@ describe('ServiceTypes', () => {
   });
 
   it('does not submit an invalid code', () => {
-    host.querySelector<HTMLFormElement>('.create-row')!.dispatchEvent(new Event('submit'));
+    host.querySelector<HTMLFormElement>('.service-types__create-row')!.dispatchEvent(new Event('submit'));
 
     http.expectNone((req) => req.method === 'POST');
   });
@@ -54,7 +54,7 @@ describe('ServiceTypes', () => {
     };
     type('input[formControlName="code"]', 'PED');
     type('input[formControlName="name"]', 'Pediatria');
-    host.querySelector<HTMLFormElement>('.create-row')!.dispatchEvent(new Event('submit'));
+    host.querySelector<HTMLFormElement>('.service-types__create-row')!.dispatchEvent(new Event('submit'));
 
     const post = http.expectOne((req) => req.method === 'POST' && req.url.endsWith('/service-types'));
     expect(post.request.body).toEqual({ code: 'PED', name: 'Pediatria' });
@@ -68,7 +68,7 @@ describe('ServiceTypes', () => {
     expect(host.textContent).toContain('Remover?');
     http.expectNone((req) => req.method === 'DELETE');
 
-    host.querySelector<HTMLButtonElement>('.btn-danger')!.click();
+    host.querySelector<HTMLButtonElement>('.btn--danger')!.click();
     http
       .expectOne((req) => req.method === 'DELETE' && req.url.endsWith('/service-types/s1'))
       .flush(

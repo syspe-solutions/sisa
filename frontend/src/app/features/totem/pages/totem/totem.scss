@@ -2,23 +2,30 @@
   display: block;
 }
 
-.screen {
+.totem {
   position: relative;
   width: 100vw;
   height: 100vh;
-}
 
-.prompt {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 88px;
-  padding: 0 clamp(20px, 4vw, 56px);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  &__prompt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 88px;
+    padding: 0 clamp(20px, 4vw, 56px);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
 
-  p {
+  }
+
+  &__logo {
+    display: block;
+    width: auto;
+    height: 52px;
+  }
+
+  &__prompt-text {
     margin: 0;
     font-family: var(--font-display);
     font-size: clamp(16px, 2.2vw, 28px);
@@ -27,157 +34,148 @@
     text-align: right;
   }
 
-  ::ng-deep .mark {
-    width: 44px;
-    height: 44px;
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
+    width: 100%;
+    height: calc(100% - 88px);
+    gap: 2px;
+    background: var(--color-border);
   }
 
-  ::ng-deep .name {
-    font-size: 26px;
-  }
-}
+  &__quadrant {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    border: none;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 1fr;
-  width: 100%;
-  height: calc(100% - 88px);
-  gap: 2px;
-  background: var(--color-border);
-}
+    // An odd last card spans the row instead of leaving a hole in the grid.
+    &:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
 
-.quadrant {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  border: none;
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
+    &:hover,
+    &:focus-visible {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
 
-  // An odd last card spans the row instead of leaving a hole in the grid.
-  &:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
+    &:active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
 
-  &:hover,
-  &:focus-visible {
-    background: var(--color-primary-soft);
-    color: var(--color-primary-dark);
-  }
+    &:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
 
-  &:active {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
+    ::ng-deep .material-icons {
+      font-size: clamp(56px, 9vw, 120px);
+    }
   }
 
-  &:disabled {
-    cursor: wait;
-    opacity: 0.6;
+  &__quadrant-label {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3.2vw, 42px);
+    font-weight: 800;
+    text-align: center;
   }
 
-  ::ng-deep .material-icons {
-    font-size: clamp(56px, 9vw, 120px);
+  &__status {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    margin: 0;
+    font-size: clamp(22px, 3vw, 36px);
+    color: var(--color-text-muted);
   }
-}
 
-.quadrant-label {
-  font-family: var(--font-display);
-  font-size: clamp(22px, 3.2vw, 42px);
-  font-weight: 800;
-  text-align: center;
-}
+  &__error {
+    position: absolute;
+    inset: auto 24px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 24px;
+    border-radius: var(--radius);
+    background: var(--red);
+    color: var(--white);
+    font-size: clamp(18px, 2.2vw, 28px);
+    font-weight: 700;
+    text-align: center;
+  }
 
-.status {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  margin: 0;
-  font-size: clamp(22px, 3vw, 36px);
-  color: var(--color-text-muted);
-}
-
-.error-banner {
-  position: absolute;
-  inset: auto 24px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 16px 24px;
-  border-radius: 12px;
-  background: var(--red);
-  color: #fff;
-  font-size: clamp(18px, 2.2vw, 28px);
-  font-weight: 700;
-  text-align: center;
-
-  button {
+  &__error-retry {
     padding: 8px 16px;
-    border: 2px solid #fff;
-    border-radius: 8px;
+    border: 2px solid var(--white);
+    border-radius: var(--radius);
     background: transparent;
     color: inherit;
     font: inherit;
     cursor: pointer;
   }
-}
 
-.confirmation {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  width: 100%;
-  height: 100%;
-  padding: 32px;
-  border: none;
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-align: center;
-  cursor: pointer;
-}
+  &__confirmation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    padding: 32px;
+    border: none;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: center;
+    cursor: pointer;
+  }
 
-.confirmation-title {
-  font-size: clamp(24px, 3.4vw, 44px);
-  font-weight: 700;
-}
+  &__confirmation-title {
+    font-size: clamp(24px, 3.4vw, 44px);
+    font-weight: 700;
+  }
 
-.confirmation-code {
-  color: var(--color-primary);
-  font-size: clamp(120px, 24vw, 320px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.04em;
-}
+  &__confirmation-code {
+    color: var(--color-primary);
+    font-size: clamp(120px, 24vw, 320px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
 
-.confirmation-service {
-  font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, 56px);
-  font-weight: 800;
-}
+  &__confirmation-service {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 56px);
+    font-weight: 800;
+  }
 
-.confirmation-hint {
-  max-width: 28ch;
-  font-size: clamp(18px, 2.2vw, 30px);
-  color: var(--color-text-muted);
-}
+  &__confirmation-hint {
+    max-width: 28ch;
+    font-size: clamp(18px, 2.2vw, 30px);
+    color: var(--color-text-muted);
+  }
 
-.confirmation-reset {
-  margin-top: 16px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary-dark);
-  font-size: clamp(14px, 1.6vw, 20px);
-  font-weight: 700;
+  &__confirmation-reset {
+    margin-top: 16px;
+    padding: 10px 22px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-size: clamp(14px, 1.6vw, 20px);
+    font-weight: 700;
+  }
 }
 
 // Printed ticket ---------------------------------------------------------------------------------
@@ -191,56 +189,63 @@
     margin: 4mm;
   }
 
-  .screen {
+  .totem {
     display: none;
   }
 
   .ticket-sheet {
     display: block;
     width: 72mm;
-    color: #000;
+    color: var(--black);
     text-align: center;
     font-family: var(--font-body);
 
-    h1 {
-      margin: 0 0 4mm;
-      font-size: 7mm;
-      letter-spacing: 0.3em;
+    // Thermal paper prints black only, so the blue logo is flattened to black.
+    &__brand {
+      display: block;
+      width: auto;
+      height: 10mm;
+      margin: 0 auto 4mm;
+      filter: brightness(0);
     }
 
-    p {
+    &__label,
+    &__code,
+    &__service,
+    &__time,
+    &__hint {
       margin: 0;
     }
-  }
 
-  .sheet-label {
-    font-size: 4mm;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-  }
+    &__label {
+      font-size: 4mm;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
 
-  .sheet-code {
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-    font-size: 26mm;
-    font-weight: 800;
-    line-height: 1.1;
-  }
+    &__code {
+      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      font-size: 26mm;
+      font-weight: 800;
+      line-height: 1.1;
+    }
 
-  .sheet-service {
-    margin-top: 2mm;
-    font-size: 6mm;
-    font-weight: 700;
-  }
+    &__service {
+      margin-top: 2mm;
+      font-size: 6mm;
+      font-weight: 700;
+    }
 
-  .sheet-time {
-    margin-top: 2mm;
-    font-size: 4mm;
-  }
+    &__time {
+      margin-top: 2mm;
+      font-size: 4mm;
+    }
 
-  .sheet-hint {
-    margin-top: 5mm;
-    padding-top: 3mm;
-    border-top: 0.3mm dashed #000;
-    font-size: 3.6mm;
+    &__hint {
+      margin-top: 5mm;
+      padding-top: 3mm;
+      border-top: 0.3mm dashed var(--black);
+      font-size: 3.6mm;
+    }
   }
 }

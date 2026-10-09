@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { ACCESS } from '../../core/auth/authorities';
+import { ACCESS, STAFF } from '../../core/auth/authorities';
 import { AuthSession } from '../../core/auth/auth-session';
 import { Icon } from '../../shared/components/icon/icon';
 import { AccountMenu } from './account-menu/account-menu';
@@ -11,6 +11,8 @@ interface NavItem {
   label: string;
   icon: string;
   allowed: readonly string[];
+  /** Public screens (TV panel, kiosk) sit outside the app shell, so they open in their own tab. */
+  newTab?: boolean;
 }
 
 const NAV_GROUPS: readonly { label: string; items: readonly NavItem[] }[] = [
@@ -24,6 +26,13 @@ const NAV_GROUPS: readonly { label: string; items: readonly NavItem[] }[] = [
   {
     label: 'Cadastros',
     items: [{ path: '/pacientes', label: 'Pacientes', icon: 'groups', allowed: ACCESS.patients }],
+  },
+  {
+    label: 'Telas públicas',
+    items: [
+      { path: '/call', label: 'Painel de chamadas', icon: 'tv', allowed: STAFF, newTab: true },
+      { path: '/totem', label: 'Totem', icon: 'touch_app', allowed: STAFF, newTab: true },
+    ],
   },
   {
     label: 'Administração',

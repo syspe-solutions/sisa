@@ -2,7 +2,9 @@
   display: block;
 }
 
-.flowchart-field {
-  max-width: 480px;
-  margin-bottom: 8px;
+.classification {
+  &__flowchart {
+    max-width: 480px;
+    margin-bottom: 8px;
+  }
 }

@@ -14,107 +14,105 @@
   background: var(--sidebar-bg);
   border-right: 1px solid var(--sidebar-border);
   color: var(--sidebar-text);
-}
 
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sidebar-logo {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 4px 10px 16px;
-
-  img {
-    display: block;
-    width: auto;
-    height: 30px;
+  &__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--sidebar-accent);
-    outline-offset: 2px;
-    border-radius: var(--radius-button);
-  }
-}
+  &__logo {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 4px 10px 16px;
 
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-}
+    img {
+      display: block;
+      width: auto;
+      height: 36px;
+    }
 
-.group-label {
-  margin: 16px 12px 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-text-faint);
-}
-
-.nav a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  color: var(--sidebar-text);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
-
-  ::ng-deep .material-icons {
-    font-size: 20px;
-    opacity: 0.8;
+    &:focus-visible {
+      outline: 2px solid var(--sidebar-accent);
+      outline-offset: 2px;
+      border-radius: var(--radius);
+    }
   }
 
-  &:hover {
-    background: var(--sidebar-hover);
-    color: var(--sidebar-text-strong);
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--sidebar-accent);
-    outline-offset: -2px;
+  &__group-label {
+    margin: 16px 12px 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-text-faint);
   }
 
-  &.active {
-    background: var(--sidebar-active-bg);
-    color: var(--sidebar-text-strong);
-    box-shadow: var(--shadow-sm);
+  &__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    color: var(--sidebar-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
 
     ::ng-deep .material-icons {
-      opacity: 1;
-      color: var(--sidebar-accent);
+      font-size: 20px;
+      opacity: 0.8;
     }
 
-    // The accent bar on the sidebar's edge shows where you are at a glance.
-    &::before {
-      content: '';
-      position: absolute;
-      left: -14px;
-      top: 9px;
-      bottom: 9px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
-      background: var(--sidebar-accent);
+    &:hover {
+      background: var(--sidebar-hover);
+      color: var(--sidebar-text-strong);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sidebar-accent);
+      outline-offset: -2px;
+    }
+
+    &--active {
+      background: var(--sidebar-active-bg);
+      color: var(--sidebar-text-strong);
+      box-shadow: var(--shadow-sm);
+
+      ::ng-deep .material-icons {
+        opacity: 1;
+        color: var(--sidebar-accent);
+      }
+
+      // The accent bar on the sidebar's edge shows where you are at a glance.
+      &::before {
+        content: '';
+        position: absolute;
+        left: -14px;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--sidebar-accent);
+      }
     }
   }
-}
 
-.sidebar-account {
-  margin-top: 8px;
-}
+  &__account {
+    margin-top: 8px;
+  }
 
-@media (max-width: 900px) {
-  // Off-canvas drawer; visibility keeps its links out of the tab order while closed.
-  .sidebar {
+  @media (max-width: 900px) {
+    // Off-canvas drawer; visibility keeps its links out of the tab order while closed.
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 40;
@@ -124,18 +122,18 @@
     transition:
       transform 0.2s ease,
       visibility 0s linear 0.2s;
+
+    &--open {
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
   }
 
-  .sidebar.open {
-    visibility: visible;
-    transform: none;
-    transition-delay: 0s;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar,
-  .nav a {
-    transition: none;
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &__link {
+      transition: none;
+    }
   }
 }

@@ -1,14 +1,14 @@
 <label class="field">
-  <span class="field-label">{{ label() }}</span>
-  <div class="field-control" [class.has-trailing]="suffix() || warning()">
+  <span class="field__label">{{ label() }}</span>
+  <div class="field__control" [class.field__control--has-trailing]="suffix() || warning()">
     <ng-content />
     @if (warning(); as text) {
-      <span class="field-warning" [attr.title]="text">
+      <span class="field__warning" [attr.title]="text">
         <app-icon name="warning" />
       </span>
     }
     @if (suffix(); as unit) {
-      <span class="field-suffix">{{ unit }}</span>
+      <span class="field__suffix">{{ unit }}</span>
     }
   </div>
 </label>

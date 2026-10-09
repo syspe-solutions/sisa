@@ -3,23 +3,25 @@
   scroll-margin-top: 20px;
 }
 
-.section-header {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
+.section-card {
+  &__header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
 
-.idx {
-  font-family: var(--font-mono);
-  color: var(--color-primary);
-  font-size: 13px;
-}
+  &__idx {
+    font-family: var(--font-mono);
+    color: var(--color-primary);
+    font-size: 13px;
+  }
 
-h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 17px;
-  margin: 0;
+  &__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    margin: 0;
+  }
 }

@@ -1,15 +1,15 @@
-<aside class="sidebar" [class.open]="open()" aria-label="Menu principal">
-  <div class="sidebar-brand">
-    <a class="sidebar-logo" routerLink="/" aria-label="SISA — início" (click)="navigated.emit()">
-      <img src="logo/blue.svg" alt="SISA" width="64" height="19" />
+<aside class="sidebar" [class.sidebar--open]="open()" aria-label="Menu principal">
+  <div class="sidebar__brand">
+    <a class="sidebar__logo" routerLink="/" aria-label="SISA — início" (click)="navigated.emit()">
+      <img src="logo/icon_blue_with_text.svg" alt="SISA" width="149" height="40" />
     </a>
   </div>
 
-  <nav class="nav">
+  <nav class="sidebar__nav">
     @for (group of groups(); track group.label) {
-      <p class="group-label">{{ group.label }}</p>
+      <p class="sidebar__group-label">{{ group.label }}</p>
       @for (item of group.items; track item.path) {
-        <a [routerLink]="item.path" routerLinkActive="active" (click)="navigated.emit()">
+        <a class="sidebar__link" [routerLink]="item.path" routerLinkActive="sidebar__link--active" [target]="item.newTab ? '_blank' : '_self'" (click)="navigated.emit()">
           <app-icon [name]="item.icon" />
           {{ item.label }}
         </a>
@@ -17,5 +17,5 @@
     }
   </nav>
 
-  <app-account-menu class="sidebar-account" />
+  <app-account-menu class="sidebar__account" />
 </aside>

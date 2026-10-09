@@ -1,19 +1,19 @@
 @if (spotlightItem(); as call) {
-  <div class="spotlight">
-    <span class="spotlight-label">Ficha {{ call.code }}</span>
-    <h1 class="spotlight-name">{{ call.patientName }}</h1>
-    <span class="spotlight-room">Sala {{ call.room }}</span>
+  <div class="caller__spotlight">
+    <span class="caller__spotlight-label">Ficha {{ call.code }}</span>
+    <h1 class="caller__spotlight-name">{{ call.patientName }}</h1>
+    <span class="caller__spotlight-room">Sala {{ call.room }}</span>
   </div>
 } @else {
-  <div class="grid">
+  <div class="caller__grid">
     @for (call of quadrants(); track $index) {
-      <section class="quadrant" [class.quadrant-empty]="!call">
+      <section class="caller__quadrant" [class.caller__quadrant--empty]="!call">
         @if (call) {
-          <span class="quadrant-label">Ficha {{ call.code }}</span>
-          <h1 class="quadrant-name">{{ call.patientName }}</h1>
-          <span class="quadrant-room">Sala {{ call.room }}</span>
+          <span class="caller__quadrant-label">Ficha {{ call.code }}</span>
+          <h1 class="caller__quadrant-name">{{ call.patientName }}</h1>
+          <span class="caller__quadrant-room">Sala {{ call.room }}</span>
         } @else {
-          <span class="quadrant-label">Aguardando chamada</span>
+          <span class="caller__quadrant-label">Aguardando chamada</span>
         }
       </section>
     }
@@ -21,5 +21,5 @@
 }
 
 @if (!soundOn()) {
-  <button type="button" class="sound-prompt" (click)="unlockSound()">🔔 Ativar som</button>
+  <button type="button" class="caller__sound-prompt" (click)="unlockSound()">🔔 Ativar som</button>
 }

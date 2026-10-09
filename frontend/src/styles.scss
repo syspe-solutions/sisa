@@ -1,5 +1,6 @@
 // Global stylesheet — design tokens + base element styling + shared layout
 // utilities. No component library involved: see src/app/styles/*.
+@use 'styles/tailwind-colors';
 @use 'styles/tokens';
 @use 'styles/controls';
 @use 'styles/layout';

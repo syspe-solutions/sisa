@@ -1,25 +1,26 @@
-<div class="progress-wrap">
-  <div class="progress-label"><span>Preenchimento</span><span>{{ progress() }}%</span></div>
+<div class="triage-nav__progress">
+  <div class="triage-nav__progress-label"><span>Preenchimento</span><span>{{ progress() }}%</span></div>
   <div
-    class="progress-track"
+    class="triage-nav__progress-track"
     role="progressbar"
     [attr.aria-valuenow]="progress()"
     aria-valuemin="0"
     aria-valuemax="100"
   >
-    <div class="progress-fill" [style.width.%]="progress()"></div>
+    <div class="triage-nav__progress-fill" [style.width.%]="progress()"></div>
   </div>
 </div>
 
-<nav class="nav-list">
+<nav class="triage-nav__list">
   @for (item of navItems; track item.id) {
     <a
+      class="triage-nav__link"
       [href]="'#' + item.id"
-      [class.active]="activeSection() === item.id"
-      [class.done]="sectionTouched()[item.id]"
+      [class.triage-nav__link--active]="activeSection() === item.id"
+      [class.triage-nav__link--done]="sectionTouched()[item.id]"
     >
       <app-icon [name]="item.icon" />
-      <span>{{ item.label }}</span>
+      <span class="triage-nav__link-label">{{ item.label }}</span>
     </a>
   }
 </nav>

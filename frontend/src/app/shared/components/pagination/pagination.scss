@@ -9,13 +9,15 @@
   color: var(--color-text-faint);
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
+.pagination {
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 
-.position {
-  min-width: 96px;
-  text-align: center;
+  &__position {
+    min-width: 96px;
+    text-align: center;
+  }
 }

@@ -74,7 +74,7 @@ describe('Users', () => {
     expect(host.textContent).toContain('Desativar o acesso?');
     http.expectNone((req) => req.url.endsWith('/deactivate'));
 
-    host.querySelector<HTMLButtonElement>('.btn-danger')!.click();
+    host.querySelector<HTMLButtonElement>('.btn--danger')!.click();
     http.expectOne((req) => req.method === 'POST' && req.url.endsWith('/users/u1/deactivate')).flush({ ...camila, active: false });
     http.expectOne((req) => req.method === 'GET' && req.url.endsWith('/users')).flush(page([camila, bruno]));
   });
@@ -87,7 +87,7 @@ describe('Users', () => {
     expect(email.disabled).toBe(true);
     expect(email.value).toBe('camila@clinica.com');
 
-    const [nursingBox, adminBox] = host.querySelectorAll<HTMLInputElement>('.roles input[type="checkbox"]');
+    const [nursingBox, adminBox] = host.querySelectorAll<HTMLInputElement>('.users__roles input[type="checkbox"]');
     expect(nursingBox.checked).toBe(true);
     adminBox.click();
     fixture.detectChanges();
