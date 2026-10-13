@@ -23,7 +23,15 @@ public interface VisitRepository {
 
     List<Visit> findMostRecent(int limit);
 
+    /** Registered patients waiting to be called in for consultation, oldest arrival first. */
     List<Visit> findWaitingByServiceType(UUID serviceTypeId);
 
-    List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit);
+    /** Totem tickets not registered yet, waiting to be called to the counter, oldest first. */
+    List<Visit> findIssuedByServiceType(UUID serviceTypeId);
+
+    /** Most recently called, already-registered patients, most recent first. */
+    List<Visit> findMostRecentCalledPatient(UUID serviceTypeId, int limit);
+
+    /** Most recently called, still-unregistered tickets, most recent first. */
+    List<Visit> findMostRecentCalledEntrant(UUID serviceTypeId, int limit);
 }

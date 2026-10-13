@@ -68,14 +68,15 @@ public class VisitService
     public VisitDetails findById(UUID id) {
         Visit visit = visitRepository.findById(id)
                 .orElseThrow(() -> new VisitNotFoundException(id));
-        return toDetails(visit, findPatient(visit.getPatientId()));
+        return toDetails(visit, findPatientOrNull(visit.getPatientId()));
     }
 
     @Override
     public VisitDetails findByCallCode(String callCode) {
-        // A ticket still waiting for registration has no patient yet, so it is not a findable visit.
+        // A ticket not registered yet has no patient, whether it is still just issued or was
+        // already called up to the counter, so it is not a findable visit here.
         Visit visit = visitRepository.findByCallCodeAndDate(callCode, LocalDateTime.now().toLocalDate())
-                .filter(found -> found.getStatus() != VisitStatus.ISSUED)
+                .filter(found -> found.getPatientId() != null)
                 .orElseThrow(() -> new VisitNotFoundException(callCode));
         return toDetails(visit, findPatient(visit.getPatientId()));
     }
@@ -83,14 +84,15 @@ public class VisitService
     @Override
     public List<VisitDetails> list() {
         return visitRepository.findAll().stream()
-                .map(visit -> toDetails(visit, visit.getPatientId() == null ? null : findPatient(visit.getPatientId())))
+                .map(visit -> toDetails(visit, findPatientOrNull(visit.getPatientId())))
                 .toList();
     }
 
     @Override
     public List<CalledPanelList> panel() {
+        // A ticket not yet called off the totem has nothing panel-worthy to show.
         return visitRepository.findMostRecent(CALLED_PANEL_SIZE).stream()
-                .filter(visit -> visit.getPatientId() != null)
+                .filter(visit -> visit.getStatus() != VisitStatus.ISSUED)
                 .map(this::toCalledPanelList)
                 .toList();
     }
@@ -106,13 +108,19 @@ public class VisitService
         if (code == null) {
             return Optional.empty();
         }
+        // Still unregistered, whether it was never called or was already called up to the
+        // counter to collect the registration.
         return visitRepository.findByCallCodeAndDate(code, date)
-                .filter(visit -> visit.getStatus() == VisitStatus.ISSUED);
+                .filter(visit -> visit.getPatientId() == null);
     }
 
     private Patient findPatient(UUID patientId) {
         return patientRepository.findById(patientId)
                 .orElseThrow(() -> new IllegalStateException("Patient referenced by visit not found: " + patientId));
+    }
+
+    private Patient findPatientOrNull(UUID patientId) {
+        return patientId == null ? null : findPatient(patientId);
     }
 
     private ServiceType findServiceType(UUID serviceTypeId) {
@@ -129,12 +137,13 @@ public class VisitService
     }
 
     private CalledPanelList toCalledPanelList(Visit visit) {
-        Patient patient = findPatient(visit.getPatientId());
+        Patient patient = findPatientOrNull(visit.getPatientId());
         ServiceType serviceType = findServiceType(visit.getServiceTypeId());
         return toCalledPanelList(visit, patient, serviceType);
     }
 
     private CalledPanelList toCalledPanelList(Visit visit, Patient patient, ServiceType serviceType) {
-        return new CalledPanelList(visit.getCallCode(), serviceType.name(), patient.getPatientName());
+        String patientName = patient == null ? null : patient.getPatientName();
+        return new CalledPanelList(visit.getCallCode(), serviceType.name(), patientName);
     }
 }

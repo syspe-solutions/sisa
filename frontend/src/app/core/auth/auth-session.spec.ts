@@ -112,7 +112,7 @@ describe('AuthSession', () => {
 
     expect(landing(['recepcao'])).toBe('/recepcao');
     expect(landing(['enfermagem'])).toBe('/triagem');
-    expect(landing(['medicina'])).toBe('/pacientes');
+    expect(landing(['medicina'])).toBe('/medico');
     expect(landing(['admin'])).toBe('/usuarios');
     expect(landing([])).toBe('/sem-acesso');
     // Reception wins for someone who is both reception and admin: that is their daily screen.

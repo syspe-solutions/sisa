@@ -33,19 +33,29 @@ describe('MainLayout', () => {
   it('shows every menu entry to an admin', async () => {
     const host = await setup(['admin']);
 
-    expect(menuLabels(host)).toEqual(['Recepção', 'Triagem', 'Pacientes', 'Usuários', 'Tipos de atendimento']);
+    expect(menuLabels(host)).toEqual([
+      'Recepção',
+      'Balcão',
+      'Triagem',
+      'Consultório',
+      'Pacientes',
+      'Painel de chamadas',
+      'Totem',
+      'Usuários',
+      'Tipos de atendimento',
+    ]);
   });
 
   it('shows reception staff only what they may open', async () => {
     const host = await setup(['recepcao']);
 
-    expect(menuLabels(host)).toEqual(['Recepção', 'Pacientes']);
+    expect(menuLabels(host)).toEqual(['Recepção', 'Balcão', 'Pacientes', 'Painel de chamadas', 'Totem']);
   });
 
   it('shows nursing staff triage and patients, but no administration', async () => {
     const host = await setup(['enfermagem']);
 
-    expect(menuLabels(host)).toEqual(['Triagem', 'Pacientes']);
+    expect(menuLabels(host)).toEqual(['Triagem', 'Consultório', 'Pacientes', 'Painel de chamadas', 'Totem']);
   });
 
   it('opens the drawer from the top bar and closes it again after following a link', async () => {

@@ -1,7 +1,12 @@
 @if (spotlightItem(); as call) {
   <div class="caller__spotlight">
-    <span class="caller__spotlight-label">Ficha {{ call.code }}</span>
-    <h1 class="caller__spotlight-name">{{ call.patientName }}</h1>
+    @if (call.patientName) {
+      <span class="caller__spotlight-label">Ficha {{ call.code }}</span>
+      <h1 class="caller__spotlight-name">{{ call.patientName }}</h1>
+    } @else {
+      <span class="caller__spotlight-label">Dirija-se ao balcão</span>
+      <h1 class="caller__spotlight-name mono">{{ call.code }}</h1>
+    }
     <span class="caller__spotlight-room">Sala {{ call.room }}</span>
   </div>
 } @else {
@@ -9,8 +14,13 @@
     @for (call of quadrants(); track $index) {
       <section class="caller__quadrant" [class.caller__quadrant--empty]="!call">
         @if (call) {
-          <span class="caller__quadrant-label">Ficha {{ call.code }}</span>
-          <h1 class="caller__quadrant-name">{{ call.patientName }}</h1>
+          @if (call.patientName) {
+            <span class="caller__quadrant-label">Ficha {{ call.code }}</span>
+            <h1 class="caller__quadrant-name">{{ call.patientName }}</h1>
+          } @else {
+            <span class="caller__quadrant-label">Dirija-se ao balcão</span>
+            <h1 class="caller__quadrant-name mono">{{ call.code }}</h1>
+          }
           <span class="caller__quadrant-room">Sala {{ call.room }}</span>
         } @else {
           <span class="caller__quadrant-label">Aguardando chamada</span>

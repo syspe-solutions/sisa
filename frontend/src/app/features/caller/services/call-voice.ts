@@ -32,7 +32,8 @@ export class CallVoice {
   // Digits are spaced so the voice reads "dois, zero, quatro" instead of "duzentos e quatro".
   private sentence(item: CalledPanelItem): string {
     const digits = item.code.split('').join(' ');
-    return `Senha ${digits}. ${item.patientName}. ${item.room}.`;
+    const who = item.patientName ?? 'Dirija-se ao balcão';
+    return `Senha ${digits}. ${who}. ${item.room}.`;
   }
 
   private utterance(text: string): SpeechSynthesisUtterance {

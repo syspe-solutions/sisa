@@ -73,9 +73,27 @@ class VisitPersistenceAdapter implements VisitRepository {
     }
 
     @Override
-    public List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit) {
+    public List<Visit> findIssuedByServiceType(UUID serviceTypeId) {
         return visitJpaRepository
-                .findByServiceTypeIdAndStatusOrderByCalledAtDesc(
+                .findByServiceTypeIdAndStatusOrderByArrivedAtAsc(serviceTypeId, VisitStatus.ISSUED).stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Visit> findMostRecentCalledPatient(UUID serviceTypeId, int limit) {
+        return visitJpaRepository
+                .findByServiceTypeIdAndStatusAndPatientIdIsNotNullOrderByCalledAtDesc(
+                        serviceTypeId, VisitStatus.CALLED, PageRequest.of(0, limit))
+                .stream()
+                .map(VisitPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Visit> findMostRecentCalledEntrant(UUID serviceTypeId, int limit) {
+        return visitJpaRepository
+                .findByServiceTypeIdAndStatusAndPatientIdIsNullOrderByCalledAtDesc(
                         serviceTypeId, VisitStatus.CALLED, PageRequest.of(0, limit))
                 .stream()
                 .map(VisitPersistenceMapper::toDomain)

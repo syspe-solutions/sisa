@@ -1,0 +1,66 @@
+<div class="call-station">
+  <app-field label="Tipo de atendimento" class="call-station__service-type">
+    <select
+      class="select"
+      [value]="selectedCode()"
+      [disabled]="loadingServiceTypes() || !serviceTypes().length"
+      (change)="onServiceTypeChange($any($event.target).value)"
+    >
+      @if (!serviceTypes().length) {
+        <option value="">{{ loadingServiceTypes() ? 'Carregando…' : 'Nenhum atendimento cadastrado' }}</option>
+      }
+      @for (serviceType of serviceTypes(); track serviceType.id) {
+        <option [value]="serviceType.code">{{ serviceType.name }}</option>
+      }
+    </select>
+  </app-field>
+
+  <div class="call-station__display">
+    @if (current(); as call) {
+      @if (call.patientName) {
+        <span class="call-station__label">Ficha {{ call.code }}</span>
+        <h2 class="call-station__name">{{ call.patientName }}</h2>
+      } @else {
+        <span class="call-station__label">{{ copy().destination }}</span>
+        <h2 class="call-station__name mono">{{ call.code }}</h2>
+      }
+      <span class="call-station__room">Sala {{ call.room }}</span>
+    } @else if (queueEmpty()) {
+      <app-icon name="check_circle" />
+      <p class="call-station__empty">{{ copy().emptyQueueMessage }}</p>
+    } @else {
+      <app-icon name="campaign" />
+      <p class="call-station__empty">{{ copy().idleMessage }}</p>
+    }
+  </div>
+
+  <div class="call-station__actions">
+    <button
+      type="button"
+      class="btn btn--outline"
+      [disabled]="calling() || !selectedCode()"
+      (click)="callPrevious()"
+    >
+      <app-icon name="skip_previous" />
+      Chamar anterior
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary btn--block call-station__call-next"
+      [disabled]="calling() || !selectedCode()"
+      (click)="callNext()"
+    >
+      <app-icon name="campaign" />
+      {{ copy().callLabel }}
+    </button>
+    <button
+      type="button"
+      class="btn btn--outline"
+      [disabled]="calling() || !selectedCode()"
+      (click)="recallCurrent()"
+    >
+      <app-icon name="replay" />
+      Repetir chamada
+    </button>
+  </div>
+</div>

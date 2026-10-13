@@ -20,7 +20,9 @@ const NAV_GROUPS: readonly { label: string; items: readonly NavItem[] }[] = [
     label: 'Atendimento',
     items: [
       { path: '/recepcao', label: 'Recepção', icon: 'how_to_reg', allowed: ACCESS.reception },
+      { path: '/balcao', label: 'Balcão', icon: 'confirmation_number', allowed: ACCESS.counterCall },
       { path: '/triagem', label: 'Triagem', icon: 'emergency', allowed: ACCESS.triage },
+      { path: '/medico', label: 'Consultório', icon: 'medical_services', allowed: ACCESS.doctorCall },
     ],
   },
   {

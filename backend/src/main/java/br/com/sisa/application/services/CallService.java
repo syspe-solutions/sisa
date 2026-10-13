@@ -54,7 +54,7 @@ public class CallService implements CallUseCase {
     @Override
     public CalledPanelList callPrevious(String serviceTypeCode) {
         ServiceType serviceType = findServiceType(serviceTypeCode);
-        List<Visit> recentlyCalledVisits = visitRepository.findMostRecentCalled(serviceType.id(), 2);
+        List<Visit> recentlyCalledVisits = visitRepository.findMostRecentCalledPatient(serviceType.id(), 2);
         if (recentlyCalledVisits.size() < 2) {
             throw new NoPreviousCallException(serviceTypeCode);
         }
@@ -62,7 +62,7 @@ public class CallService implements CallUseCase {
     }
 
     private Optional<Visit> mostRecentlyCalled(UUID serviceTypeId) {
-        return visitRepository.findMostRecentCalled(serviceTypeId, 1).stream().findFirst();
+        return visitRepository.findMostRecentCalledPatient(serviceTypeId, 1).stream().findFirst();
     }
 
     private Optional<Visit> nextWaitingVisit(UUID serviceTypeId) {

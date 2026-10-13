@@ -78,7 +78,17 @@ class TicketServiceTest {
         }
 
         @Override
-        public List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit) {
+        public List<Visit> findIssuedByServiceType(UUID serviceTypeId) {
+            return List.of();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalledPatient(UUID serviceTypeId, int limit) {
+            return List.of();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalledEntrant(UUID serviceTypeId, int limit) {
             return List.of();
         }
     };

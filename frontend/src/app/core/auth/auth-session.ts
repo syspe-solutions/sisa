@@ -69,7 +69,7 @@ export class AuthSession {
   landingFor(me: MeResponse): string {
     if (me.roles.includes(RECEPTION)) return '/recepcao';
     if (me.roles.includes(NURSING)) return '/triagem';
-    if (me.roles.includes(MEDICINE)) return '/pacientes';
+    if (me.roles.includes(MEDICINE)) return '/medico';
     if (me.roles.includes(ADMIN)) return '/usuarios';
     return '/sem-acesso';
   }

@@ -165,10 +165,29 @@ class CallServiceTest {
         }
 
         @Override
-        public List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit) {
+        public List<Visit> findIssuedByServiceType(UUID serviceTypeId) {
             return visits.stream()
                     .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
-                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED)
+                    .filter(visit -> visit.getStatus() == VisitStatus.ISSUED)
+                    .sorted(Comparator.comparing(Visit::getArrivedAt))
+                    .toList();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalledPatient(UUID serviceTypeId, int limit) {
+            return visits.stream()
+                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
+                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED && visit.getPatientId() != null)
+                    .sorted(Comparator.comparing(Visit::getCalledAt).reversed())
+                    .limit(limit)
+                    .toList();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalledEntrant(UUID serviceTypeId, int limit) {
+            return visits.stream()
+                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
+                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED && visit.getPatientId() == null)
                     .sorted(Comparator.comparing(Visit::getCalledAt).reversed())
                     .limit(limit)
                     .toList();
@@ -219,6 +238,13 @@ class CallServiceTest {
 
     @Test
     void shouldThrowWhenNoVisitIsWaiting() {
+        assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG"));
+    }
+
+    @Test
+    void shouldIgnoreAnIssuedTicketThatHasNotBeenRegisteredYet() {
+        visits.add(Visit.issueTicket(clinicoGeral.id(), "009", LocalDateTime.now().minusMinutes(10)));
+
         assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG"));
     }
 

@@ -25,8 +25,17 @@ export const routes: Routes = [
         loadChildren: () => import('./features/reception/reception.routes').then((m) => m.RECEPTION_ROUTES),
       },
       {
+        path: 'balcao',
+        loadChildren: () =>
+          import('./features/counter-call/counter-call.routes').then((m) => m.COUNTER_CALL_ROUTES),
+      },
+      {
         path: 'triagem',
         loadChildren: () => import('./features/triage/triage.routes').then((m) => m.TRIAGE_ROUTES),
+      },
+      {
+        path: 'medico',
+        loadChildren: () => import('./features/doctor-call/doctor-call.routes').then((m) => m.DOCTOR_CALL_ROUTES),
       },
       {
         path: 'pacientes',

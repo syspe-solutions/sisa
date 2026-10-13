@@ -26,6 +26,9 @@ interface VisitJpaRepository extends JpaRepository<VisitJpaEntity, UUID> {
 
     List<VisitJpaEntity> findByServiceTypeIdAndStatusOrderByArrivedAtAsc(UUID serviceTypeId, VisitStatus status);
 
-    List<VisitJpaEntity> findByServiceTypeIdAndStatusOrderByCalledAtDesc(
+    List<VisitJpaEntity> findByServiceTypeIdAndStatusAndPatientIdIsNotNullOrderByCalledAtDesc(
+            UUID serviceTypeId, VisitStatus status, Pageable pageable);
+
+    List<VisitJpaEntity> findByServiceTypeIdAndStatusAndPatientIdIsNullOrderByCalledAtDesc(
             UUID serviceTypeId, VisitStatus status, Pageable pageable);
 }

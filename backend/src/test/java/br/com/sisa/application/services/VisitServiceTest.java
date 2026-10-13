@@ -153,10 +153,29 @@ class VisitServiceTest {
         }
 
         @Override
-        public List<Visit> findMostRecentCalled(UUID serviceTypeId, int limit) {
+        public List<Visit> findIssuedByServiceType(UUID serviceTypeId) {
             return savedVisits.stream()
                     .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
-                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED)
+                    .filter(visit -> visit.getStatus() == VisitStatus.ISSUED)
+                    .sorted(Comparator.comparing(Visit::getArrivedAt))
+                    .toList();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalledPatient(UUID serviceTypeId, int limit) {
+            return savedVisits.stream()
+                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
+                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED && visit.getPatientId() != null)
+                    .sorted(Comparator.comparing(Visit::getCalledAt).reversed())
+                    .limit(limit)
+                    .toList();
+        }
+
+        @Override
+        public List<Visit> findMostRecentCalledEntrant(UUID serviceTypeId, int limit) {
+            return savedVisits.stream()
+                    .filter(visit -> visit.getServiceTypeId().equals(serviceTypeId))
+                    .filter(visit -> visit.getStatus() == VisitStatus.CALLED && visit.getPatientId() == null)
                     .sorted(Comparator.comparing(Visit::getCalledAt).reversed())
                     .limit(limit)
                     .toList();
@@ -285,5 +304,31 @@ class VisitServiceTest {
         assertThat(visitService.list()).singleElement()
                 .satisfies(details -> assertThat(details.patientName()).isNull());
         assertThat(visitService.panel()).isEmpty();
+    }
+
+    @Test
+    void shouldShowATicketCalledToTheCounterOnThePanelWithNoNameYet() {
+        Visit ticket = Visit.issueTicket(clinicoGeral.id(), "013", java.time.LocalDateTime.now());
+        inMemoryVisitRepository.save(ticket.call(java.time.LocalDateTime.now()));
+
+        assertThat(visitService.panel()).singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry.code()).isEqualTo("013");
+                    assertThat(entry.patientName()).isNull();
+                });
+    }
+
+    @Test
+    void shouldCompleteATicketThatWasAlreadyCalledToTheCounterBeforeRegistration() {
+        Visit ticket = Visit.issueTicket(clinicoGeral.id(), "014", java.time.LocalDateTime.now().minusMinutes(5));
+        inMemoryVisitRepository.save(ticket.call(java.time.LocalDateTime.now()));
+
+        VisitDetails details = visitService.create(
+                new CheckInVisitCommand("014", "999.999.999-99", "Gilda Nunes", 45, "F", "CG"));
+
+        assertThat(savedVisits).hasSize(1);
+        assertThat(details.visit().getId()).isEqualTo(ticket.getId());
+        assertThat(details.visit().getStatus()).isEqualTo(VisitStatus.WAITING);
+        assertThat(details.patientName()).isEqualTo("Gilda Nunes");
     }
 }
