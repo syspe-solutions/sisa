@@ -57,7 +57,8 @@ Prefixo `/api/v1`.
 | `POST` | `/triages` | Registra a triagem de uma ficha |
 | `GET` | `/triages`, `/triages/{id}` | Consulta triagens |
 | `GET` | `/service-types` | Lista os tipos de atendimento |
-| `POST` | `/calleds/{serviceTypeCode}/current\|next\|previous` | Chama a senha atual, a próxima ou a anterior |
+| `GET` | `/clinic` | Dados da clínica da instalação (nome, CNPJ, CNES) |
+| `POST` | `/calleds/{serviceTypeCode}/current\|next\|previous` | Chama a senha atual, a próxima ou a anterior (`next` aceita `?environmentId=`: de onde a pessoa é chamada) |
 | `GET` | `/calleds/panel` | Stream SSE do painel de chamadas |
 | `GET` | `/me` | Usuário da sessão e seus papéis (401 se ninguém entrou) |
 | `POST` | `/auth/login`, `/auth/logout` | Entra (e-mail e senha) e sai |
@@ -76,6 +77,11 @@ Rotas protegidas — exigem sessão (cookie) e papel:
 | `POST` | `/users/{id}/reset-password` | admin | Define nova senha provisória (troca obrigatória no próximo acesso) |
 | `GET` | `/roles` | admin | Catálogo de papéis |
 | `POST` `PUT` `DELETE` | `/service-types`, `/service-types/{id}` | admin | Gerencia tipos de atendimento (`GET` segue público) |
+| `GET` | `/environments`, `/environments/{id}`, `/environments/{id}/queue` | admin, recepcao, enfermagem, medicina | Ambientes e a fila de quem aguarda cada um (risco primeiro, depois chegada) |
+| `POST` `PUT` `DELETE` | `/environments`, `/environments/{id}` | admin | Gerencia ambientes (recepção, consultórios, salas de coleta...); remover um que já recebeu chamadas é recusado, desative-o |
+| `PUT` | `/clinic` | admin | Altera os dados da clínica |
+| `POST` | `/visits/{id}/start`, `/visits/{id}/forward`, `/visits/{id}/finish` | admin, recepcao, enfermagem, medicina | Inicia o atendimento, encaminha para outro tipo de ambiente (`{"destination":"COLLECTION_ROOM"}`) ou finaliza |
+| `GET` | `/visits/{id}/journey` | idem | Jornada da visita: cada passo, o ambiente e o tempo entre eles |
 
 ### Autenticação
 
