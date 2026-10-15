@@ -14,8 +14,8 @@ import { map } from 'rxjs';
 
 import { VisitResponse } from '../../../../shared/data-access/visit-api.types';
 import { ApiErrorResponse } from '../../../../shared/utils/api-error';
-import { TriageApi } from '../../data-access/triage-api';
-import { CreateTriageRequest, RiskColorApi } from '../../data-access/triage-api.types';
+import { TriageApi } from '../../../../shared/data-access/triage-api';
+import { CreateTriageRequest, RiskColorApi } from '../../../../shared/data-access/triage-api.types';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { SectionCard } from '../../../../shared/components/section-card/section-card';
 import { ToastService } from '../../../../shared/components/toast/toast.service';

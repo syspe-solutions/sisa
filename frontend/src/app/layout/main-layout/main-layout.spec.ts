@@ -43,6 +43,8 @@ describe('MainLayout', () => {
       'Totem',
       'Usuários',
       'Tipos de atendimento',
+      'Ambientes',
+      'Clínica',
     ]);
   });
 

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideAuthTesting } from '../../../../../testing/auth-testing';
 import { Page } from '../../../../shared/models/page';
-import { PatientResponse } from '../../data-access/patient-api.types';
+import { PatientResponse } from '../../../../shared/data-access/patient-api.types';
 import { Patients } from './patients';
 
 const maria: PatientResponse = {

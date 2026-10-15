@@ -28,9 +28,9 @@ src/
 │   │   ├── sidebar/       menu filtrado por papel (+ account-menu)
 │   │   └── auth-layout/   tela dividida das páginas de acesso
 │   ├── shared/          reutilizável e sem conhecimento de uma feature
-│   │   ├── components/    brand, field, icon, pagination, page-header, section-card, side-panel, toast
+│   │   ├── components/    brand, call-station, field, icon, journey-timeline, pagination, page-header, queue-list, section-card, side-panel, toast, visit-flow-actions
 │   │   ├── directives/    máscara de CPF
-│   │   ├── data-access/   dados lidos por várias features (tipos de atendimento, fichas)
+│   │   ├── data-access/   dados lidos por várias features (tipos de atendimento, ambientes, fichas, fluxo da visita, clínica)
 │   │   ├── models/        tipos genéricos (página)
 │   │   └── utils/         tratamento de erro da API
 │   ├── features/        o negócio
@@ -40,6 +40,8 @@ src/
 │   │   ├── patients/        cadastro e busca de pacientes
 │   │   ├── users/           contas e papéis
 │   │   ├── service-types/   tipos de atendimento
+│   │   ├── environments/    ambientes (recepção, consultórios, salas de coleta...)
+│   │   ├── clinic/          dados da clínica (nome, CNPJ, CNES)
 │   │   ├── caller/          painel de chamadas da TV (SSE, sino e voz)
 │   │   └── totem/           retirada de senha
 │   ├── app.routes.ts    layouts + features carregadas sob demanda

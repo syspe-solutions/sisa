@@ -41,6 +41,8 @@ const NAV_GROUPS: readonly { label: string; items: readonly NavItem[] }[] = [
     items: [
       { path: '/usuarios', label: 'Usuários', icon: 'manage_accounts', allowed: ACCESS.users },
       { path: '/atendimentos', label: 'Tipos de atendimento', icon: 'category', allowed: ACCESS.serviceTypes },
+      { path: '/ambientes', label: 'Ambientes', icon: 'meeting_room', allowed: ACCESS.environments },
+      { path: '/clinica', label: 'Clínica', icon: 'local_hospital', allowed: ACCESS.clinic },
     ],
   },
 ];

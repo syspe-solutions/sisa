@@ -50,6 +50,14 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/service-types/service-types.routes').then((m) => m.SERVICE_TYPES_ROUTES),
       },
+      {
+        path: 'ambientes',
+        loadChildren: () => import('./features/environments/environments.routes').then((m) => m.ENVIRONMENTS_ROUTES),
+      },
+      {
+        path: 'clinica',
+        loadChildren: () => import('./features/clinic/clinic.routes').then((m) => m.CLINIC_ROUTES),
+      },
     ],
   },
 

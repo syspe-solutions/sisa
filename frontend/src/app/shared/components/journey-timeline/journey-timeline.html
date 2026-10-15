@@ -1,0 +1,19 @@
+<div class="journey-timeline">
+  @if (loadError(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  } @else if (steps(); as list) {
+    <ol class="journey-timeline__steps">
+      @for (step of list; track $index) {
+        <li class="journey-timeline__step">
+          <span class="journey-timeline__time mono">{{ step.occurredAt | date: 'HH:mm' }}</span>
+          <span class="journey-timeline__what">{{ describe(step) }}</span>
+          @if (elapsed(step); as text) {
+            <span class="journey-timeline__elapsed">{{ text }}</span>
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="journey-timeline__empty">Carregando…</p>
+  }
+</div>

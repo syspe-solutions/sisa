@@ -1,0 +1,38 @@
+<app-page-header title="Clínica">
+</app-page-header>
+
+<div class="clinic">
+  <section app-section-card title="Dados da clínica">
+    @if (loadError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    } @else if (loaded()) {
+      <form class="form-stack clinic__form" [formGroup]="form" (ngSubmit)="save()">
+        <app-field label="Nome">
+          <input class="input" formControlName="name" placeholder="Clínica Vida" maxlength="255" autocomplete="off" />
+        </app-field>
+        <div class="grid grid--cols-2">
+          <app-field label="CNPJ (opcional)">
+            <input class="input mono" formControlName="cnpj" placeholder="00.000.000/0000-00" inputmode="numeric"
+              autocomplete="off" />
+          </app-field>
+          <app-field label="CNES (opcional)">
+            <input class="input mono" formControlName="cnes" placeholder="0000000" inputmode="numeric"
+              autocomplete="off" />
+          </app-field>
+        </div>
+        <p class="hint">O CNPJ tem 14 dígitos e o CNES, 7. Pontuação é opcional.</p>
+
+        @if (saveError(); as message) {
+          <p class="error-text" role="alert">{{ message }}</p>
+        }
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" [disabled]="saving()">
+            {{ saving() ? 'Salvando…' : 'Salvar' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="empty-state">Carregando…</p>
+    }
+  </section>
+</div>

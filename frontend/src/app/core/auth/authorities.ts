@@ -14,6 +14,8 @@ export const ACCESS = {
   patients: STAFF,
   users: [ADMIN],
   serviceTypes: [ADMIN],
+  environments: [ADMIN],
+  clinic: [ADMIN],
   // The backend authorizes all of /calleds/** to any STAFF role alike; these two are
   // narrower on purpose, so each screen only shows up to the sector that actually uses it.
   counterCall: [ADMIN, RECEPTION],

@@ -1,0 +1,30 @@
+<div class="queue-list">
+  <h3 class="queue-list__title">Fila do ambiente</h3>
+
+  @if (loadError(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  } @else if (!environmentId()) {
+    <p class="queue-list__empty">Escolha um ambiente para ver a fila.</p>
+  } @else if (queue(); as visits) {
+    @if (visits.length) {
+      <ol class="queue-list__items">
+        @for (visit of visits; track visit.visitId) {
+          <li class="queue-list__item">
+            <span class="queue-list__code mono">{{ visit.callCode }}</span>
+            <span class="queue-list__name">{{ visit.patientName }}</span>
+            @if (visit.riskColor; as color) {
+              <app-risk-badge [color]="color" />
+            } @else {
+              <span class="queue-list__no-risk">—</span>
+            }
+            <span class="queue-list__wait">{{ waitedMinutes(visit) }} min</span>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="queue-list__empty">Ninguém aguardando este ambiente.</p>
+    }
+  } @else {
+    <p class="queue-list__empty">Carregando…</p>
+  }
+</div>

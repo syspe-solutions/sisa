@@ -6,8 +6,8 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs'
 
 import { apiErrorMessage } from '../../../../shared/utils/api-error';
 import { Page } from '../../../../shared/models/page';
-import { PatientApi } from '../../data-access/patient-api';
-import { PatientResponse } from '../../data-access/patient-api.types';
+import { PatientApi } from '../../../../shared/data-access/patient-api';
+import { PatientResponse } from '../../../../shared/data-access/patient-api.types';
 import { ServiceTypeApi } from '../../../../shared/data-access/service-type-api';
 import { VisitResponse } from '../../../../shared/data-access/visit-api.types';
 import { CpfMask } from '../../../../shared/directives/cpf-mask';

@@ -15,8 +15,7 @@ import { CallBell } from '../../services/call-bell';
 import { CallVoice } from '../../services/call-voice';
 
 const GRID_SIZE = 4;
-// Long enough for the bell (~1.5s) plus the announcement read twice.
-const SPOTLIGHT_DURATION_MS = 12000;
+const SPOTLIGHT_DURATION_MS = 2000;
 const ANNOUNCE_DELAY_MS = 1500;
 
 @Component({
@@ -96,8 +95,7 @@ export class Caller {
     this.announceTimer = setTimeout(() => this.voice.announce(item), ANNOUNCE_DELAY_MS);
     this.spotlightTimer = setTimeout(() => {
       this.spotlightItem.set(null);
-      // A repeated call (e.g. /current) moves the ticket to the front instead of
-      // filling the other quadrants with the same person.
+
       this.grid.update((current) =>
         [item, ...current.filter((call) => call.code !== item.code)].slice(0, GRID_SIZE),
       );

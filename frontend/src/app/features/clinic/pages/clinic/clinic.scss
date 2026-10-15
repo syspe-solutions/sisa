@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.clinic {
+  width: 100%;
+
+  &__form {
+    max-width: 640px;
+  }
+}

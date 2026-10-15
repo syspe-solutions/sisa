@@ -1,0 +1,30 @@
+<div class="visit-flow-actions">
+  @if (status(); as current) {
+    <span class="badge visit-flow-actions__status">{{ visitStatusLabel(current) }}</span>
+  }
+
+  <div class="visit-flow-actions__row">
+    <button type="button" class="btn btn--outline" [disabled]="busy() || (status() !== null && status() !== 'CALLED')"
+      (click)="start()">
+      <app-icon name="play_arrow" />
+      Iniciar atendimento
+    </button>
+    <button type="button" class="btn btn--outline" [disabled]="busy() || status() === 'FINISHED'" (click)="finish()">
+      <app-icon name="task_alt" />
+      Finalizar
+    </button>
+  </div>
+
+  <div class="visit-flow-actions__row">
+    <select class="select visit-flow-actions__destination" aria-label="Encaminhar para"
+      [value]="destination()" (change)="destination.set($any($event.target).value)">
+      @for (type of destinations; track type) {
+        <option [value]="type">{{ environmentTypeLabel(type) }}</option>
+      }
+    </select>
+    <button type="button" class="btn btn--primary" [disabled]="busy() || status() === 'FINISHED'" (click)="forward()">
+      <app-icon name="forward_to_inbox" />
+      Encaminhar
+    </button>
+  </div>
+</div>

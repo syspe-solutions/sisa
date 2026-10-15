@@ -1,0 +1,125 @@
+<app-page-header title="Ambientes">
+</app-page-header>
+
+<div class="environments">
+  <section app-section-card>
+    <div class="toolbar">
+      <p class="environments__intro">
+        Os lugares onde as pessoas são chamadas: recepção, consultórios, salas de coleta...
+      </p>
+      <button type="button" class="btn btn--primary" (click)="openCreate()">
+        <app-icon name="add" />
+        Novo ambiente
+      </button>
+    </div>
+
+    @if (loadError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+
+    @if (environments(); as list) {
+      @if (list.length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Ambiente</th>
+                <th>Atende</th>
+                <th>Status</th>
+                <th><span class="visually-hidden">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (environment of list; track environment.id) {
+                <tr>
+                  <td data-label="Ambiente">
+                    <div class="table__title">{{ environment.name }}</div>
+                    <div class="table__sub">{{ environmentTypeLabel(environment.type) }}</div>
+                  </td>
+                  <td data-label="Atende">{{ serviceTypesLabel(environment) }}</td>
+                  <td data-label="Status">
+                    <span class="badge" [class.badge--off]="!environment.active">
+                      {{ environment.active ? 'Ativo' : 'Inativo' }}
+                    </span>
+                  </td>
+                  <td class="table__actions environments__actions">
+                    @if (confirmingDeleteId() === environment.id) {
+                      <span class="environments__confirm-text">Remover?</span>
+                      <button type="button" class="btn btn--danger btn--sm" [disabled]="busyId() === environment.id"
+                        (click)="delete(environment)">Remover</button>
+                      <button type="button" class="btn btn--outline btn--sm" (click)="cancelDelete()">Cancelar</button>
+                    } @else {
+                      <button type="button" class="btn btn--outline btn--sm" (click)="openEdit(environment)">
+                        <app-icon name="edit" />
+                        Editar
+                      </button>
+                      <button type="button" class="btn btn--outline btn--sm" [disabled]="busyId() === environment.id"
+                        (click)="setActive(environment, !environment.active)">
+                        <app-icon [name]="environment.active ? 'toggle_off' : 'toggle_on'" />
+                        {{ environment.active ? 'Desativar' : 'Ativar' }}
+                      </button>
+                      <button type="button" class="btn btn--outline btn--sm" (click)="askDelete(environment)">
+                        <app-icon name="delete" />
+                        Remover
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state">Nenhum ambiente cadastrado.</p>
+      }
+    } @else if (!loadError()) {
+      <p class="empty-state">Carregando…</p>
+    }
+  </section>
+</div>
+
+@if (panel()) {
+  <app-side-panel [title]="panelTitle()" (closed)="closePanel()">
+    <form class="form-stack" [formGroup]="form" (ngSubmit)="save()">
+      <app-field label="Nome">
+        <input class="input" formControlName="name" placeholder="Consultório 1" maxlength="255" autocomplete="off" />
+      </app-field>
+      <app-field label="Tipo">
+        <select class="select" formControlName="type">
+          @for (type of types; track type) {
+            <option [value]="type">{{ environmentTypeLabel(type) }}</option>
+          }
+        </select>
+      </app-field>
+
+      <fieldset class="environments__service-types">
+        <legend class="environments__legend">Tipos de atendimento</legend>
+        @for (serviceType of serviceTypes(); track serviceType.id) {
+          <label class="check">
+            <input type="checkbox" [checked]="hasServiceType(serviceType.id)"
+              (change)="toggleServiceType(serviceType.id, $any($event.target).checked)" />
+            {{ serviceType.name }}
+          </label>
+        }
+        <p class="hint">Sem nenhum marcado, o ambiente atende todos os tipos de atendimento.</p>
+      </fieldset>
+
+      @if (editing()) {
+        <label class="check">
+          <input type="checkbox" formControlName="active" />
+          Ambiente ativo (só ambientes ativos podem chamar)
+        </label>
+      }
+
+      @if (formError(); as message) {
+        <p class="error-text" role="alert">{{ message }}</p>
+      }
+      <div class="form-actions">
+        <button type="button" class="btn btn--outline" (click)="closePanel()">Cancelar</button>
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  </app-side-panel>
+}

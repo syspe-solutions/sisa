@@ -1,0 +1,91 @@
+<div class="patient-summary">
+  @if (loadError(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+
+  @if (loaded()) {
+    <section class="patient-summary__block" aria-label="Paciente">
+      <h3 class="patient-summary__title">Paciente</h3>
+      <dl class="patient-summary__list">
+        <div class="patient-summary__item">
+          <dt>Nome</dt>
+          <dd>{{ patient()?.patientName ?? visit().patientName }}</dd>
+        </div>
+        <div class="patient-summary__item">
+          <dt>CPF</dt>
+          <dd class="mono">{{ patient()?.cpf ?? '—' }}</dd>
+        </div>
+        <div class="patient-summary__item">
+          <dt>Idade</dt>
+          <dd>{{ patient()?.age ?? visit().age }} anos</dd>
+        </div>
+        <div class="patient-summary__item">
+          <dt>Sexo</dt>
+          <dd>{{ patient()?.sex ?? visit().sex }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="patient-summary__block" aria-label="Atendimento">
+      <h3 class="patient-summary__title">Atendimento</h3>
+      <dl class="patient-summary__list">
+        <div class="patient-summary__item">
+          <dt>Ficha</dt>
+          <dd class="mono">{{ visit().callCode }}</dd>
+        </div>
+        <div class="patient-summary__item">
+          <dt>Chegada</dt>
+          <dd>{{ visit().arrivedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="patient-summary__block" aria-label="Triagem">
+      <h3 class="patient-summary__title">Triagem</h3>
+      @if (triage(); as record) {
+        <dl class="patient-summary__list">
+          <div class="patient-summary__item">
+            <dt>Classificação</dt>
+            <dd><app-risk-badge [color]="record.riskColor" /></dd>
+          </div>
+          <div class="patient-summary__item">
+            <dt>Fluxograma</dt>
+            <dd>{{ record.flowchart }}</dd>
+          </div>
+          <div class="patient-summary__item patient-summary__item--wide">
+            <dt>Queixa principal</dt>
+            <dd>{{ record.chiefComplaint }}</dd>
+          </div>
+          <div class="patient-summary__item">
+            <dt>Classificado por</dt>
+            <dd>{{ record.practitionerName }} · {{ record.practitionerLicenseNumber }}</dd>
+          </div>
+          <div class="patient-summary__item">
+            <dt>Classificado em</dt>
+            <dd>{{ record.classifiedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        </dl>
+      } @else {
+        <p class="patient-summary__empty">Este paciente ainda não passou pela triagem.</p>
+      }
+    </section>
+
+    <section class="patient-summary__block" aria-label="Atendimentos anteriores">
+      <h3 class="patient-summary__title">Atendimentos anteriores</h3>
+      @if (previousVisits().length) {
+        <ul class="patient-summary__history">
+          @for (previous of previousVisits(); track previous.id) {
+            <li>
+              {{ previous.arrivedAt | date: 'dd/MM/yyyy HH:mm' }} — ficha
+              <span class="mono">{{ previous.callCode }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="patient-summary__empty">Nenhum atendimento anterior.</p>
+      }
+    </section>
+  } @else if (!loadError()) {
+    <p class="patient-summary__empty">Carregando dados do paciente…</p>
+  }
+</div>
