@@ -9,12 +9,15 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import br.com.sisa.application.ports.out.CalledPanelPublisher;
+import br.com.sisa.application.ports.out.EnvironmentRepository;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.TriageRepository;
+import br.com.sisa.application.ports.out.VisitMovementRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.caller.CallUseCase;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
+import br.com.sisa.domain.environment.Environment;
 import br.com.sisa.domain.patient.Patient;
 import br.com.sisa.domain.reception.NoCurrentCallException;
 import br.com.sisa.domain.reception.NoPreviousCallException;
@@ -22,6 +25,7 @@ import br.com.sisa.domain.reception.NoWaitingVisitException;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
+import br.com.sisa.domain.reception.VisitMovement;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -32,6 +36,8 @@ public class CallService implements CallUseCase {
     private final PatientRepository patientRepository;
     private final ServiceTypeRepository serviceTypeRepository;
     private final TriageRepository triageRepository;
+    private final EnvironmentRepository environmentRepository;
+    private final VisitMovementRepository visitMovementRepository;
     private final CalledPanelPublisher calledPanelPublisher;
 
     @Override
@@ -43,11 +49,14 @@ public class CallService implements CallUseCase {
     }
 
     @Override
-    public CalledPanelList callNext(String serviceTypeCode) {
+    public CalledPanelList callNext(String serviceTypeCode, UUID environmentId) {
         ServiceType serviceType = findServiceType(serviceTypeCode);
-        Visit nextVisit = nextWaitingVisit(serviceType.id())
+        Environment environment = CallEnvironments.requireCallable(environmentRepository, environmentId, serviceType);
+        Visit nextVisit = nextWaitingVisit(serviceType.id(), environment)
                 .orElseThrow(() -> new NoWaitingVisitException(serviceTypeCode));
-        Visit calledVisit = visitRepository.save(nextVisit.call(LocalDateTime.now()));
+        Visit calledVisit = visitRepository.save(nextVisit.call(LocalDateTime.now(), environment == null ? null : environment.id()));
+        visitMovementRepository.save(VisitMovement.called(calledVisit.getId(), calledVisit.getCalledAt(),
+                calledVisit.getCalledEnvironmentId()));
         return publish(calledVisit, serviceType);
     }
 
@@ -65,8 +74,10 @@ public class CallService implements CallUseCase {
         return visitRepository.findMostRecentCalledPatient(serviceTypeId, 1).stream().findFirst();
     }
 
-    private Optional<Visit> nextWaitingVisit(UUID serviceTypeId) {
+    // An environment only calls from its own queue: visits routed to another kind of environment wait.
+    private Optional<Visit> nextWaitingVisit(UUID serviceTypeId, Environment environment) {
         return visitRepository.findWaitingByServiceType(serviceTypeId).stream()
+                .filter(visit -> environment == null || visit.isQueuedFor(environment.type()))
                 .min(Comparator.comparing(this::riskPriority).thenComparing(Visit::getArrivedAt));
     }
 
@@ -78,8 +89,8 @@ public class CallService implements CallUseCase {
 
     private CalledPanelList publish(Visit visit, ServiceType serviceType) {
         Patient patient = findPatient(visit.getPatientId());
-        CalledPanelList calledPanelEntry = new CalledPanelList(visit.getCallCode(), serviceType.name(),
-                patient.getPatientName());
+        CalledPanelList calledPanelEntry = new CalledPanelList(visit.getCallCode(),
+                CallEnvironments.roomOf(environmentRepository, visit, serviceType), patient.getPatientName());
         calledPanelPublisher.publish(calledPanelEntry);
         return calledPanelEntry;
     }

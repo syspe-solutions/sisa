@@ -8,16 +8,20 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import br.com.sisa.application.ports.out.CalledPanelPublisher;
+import br.com.sisa.application.ports.out.EnvironmentRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
+import br.com.sisa.application.ports.out.VisitMovementRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.caller.CallEntrantUseCase;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
+import br.com.sisa.domain.environment.Environment;
 import br.com.sisa.domain.reception.NoCurrentCallException;
 import br.com.sisa.domain.reception.NoIssuedTicketException;
 import br.com.sisa.domain.reception.NoPreviousCallException;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
+import br.com.sisa.domain.reception.VisitMovement;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -26,6 +30,8 @@ public class CallEntrantService implements CallEntrantUseCase {
 
     private final VisitRepository visitRepository;
     private final ServiceTypeRepository serviceTypeRepository;
+    private final EnvironmentRepository environmentRepository;
+    private final VisitMovementRepository visitMovementRepository;
     private final CalledPanelPublisher calledPanelPublisher;
 
     @Override
@@ -37,11 +43,14 @@ public class CallEntrantService implements CallEntrantUseCase {
     }
 
     @Override
-    public CalledPanelList callNextEntrant(String serviceTypeCode) {
+    public CalledPanelList callNextEntrant(String serviceTypeCode, UUID environmentId) {
         ServiceType serviceType = findServiceType(serviceTypeCode);
+        Environment environment = CallEnvironments.requireCallable(environmentRepository, environmentId, serviceType);
         Visit nextEntrant = nextIssuedTicket(serviceType.id())
                 .orElseThrow(() -> new NoIssuedTicketException(serviceTypeCode));
-        Visit calledEntrant = visitRepository.save(nextEntrant.call(LocalDateTime.now()));
+        Visit calledEntrant = visitRepository.save(nextEntrant.call(LocalDateTime.now(), environment == null ? null : environment.id()));
+        visitMovementRepository.save(VisitMovement.called(calledEntrant.getId(), calledEntrant.getCalledAt(),
+                calledEntrant.getCalledEnvironmentId()));
         return publish(calledEntrant, serviceType);
     }
 
@@ -65,7 +74,8 @@ public class CallEntrantService implements CallEntrantUseCase {
     }
 
     private CalledPanelList publish(Visit entrant, ServiceType serviceType) {
-        CalledPanelList calledPanelEntry = new CalledPanelList(entrant.getCallCode(), serviceType.name(), null);
+        CalledPanelList calledPanelEntry = new CalledPanelList(entrant.getCallCode(),
+                CallEnvironments.roomOf(environmentRepository, entrant, serviceType), null);
         calledPanelPublisher.publish(calledPanelEntry);
         return calledPanelEntry;
     }

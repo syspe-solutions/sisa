@@ -10,8 +10,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import br.com.sisa.application.ports.out.CalledPanelPublisher;
+import br.com.sisa.application.ports.out.EnvironmentRepository;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
+import br.com.sisa.application.ports.out.VisitMovementRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
 import br.com.sisa.application.usecases.reception.CalledPanelUseCase;
@@ -23,9 +25,11 @@ import br.com.sisa.application.usecases.reception.commands.CheckInVisitCommand;
 import br.com.sisa.domain.patient.Cpf;
 import br.com.sisa.domain.patient.Patient;
 import br.com.sisa.domain.reception.DuplicateCallCodeException;
+import br.com.sisa.domain.reception.MovementType;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
+import br.com.sisa.domain.reception.VisitMovement;
 import br.com.sisa.domain.reception.VisitNotFoundException;
 import br.com.sisa.domain.reception.VisitStatus;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +44,8 @@ public class VisitService
     private final VisitRepository visitRepository;
     private final PatientRepository patientRepository;
     private final ServiceTypeRepository serviceTypeRepository;
+    private final EnvironmentRepository environmentRepository;
+    private final VisitMovementRepository visitMovementRepository;
     private final CalledPanelPublisher calledPanelPublisher;
 
     @Override
@@ -50,8 +56,9 @@ public class VisitService
 
         LocalDateTime arrivedAt = LocalDateTime.now();
         // A ticket taken at the totem is completed here, keeping its code and arrival time.
-        Visit visit = issuedTicket(command.code(), arrivedAt.toLocalDate())
-                .map(ticket -> ticket.register(patient.getId(), serviceType.id()))
+        Optional<Visit> ticket = issuedTicket(command.code(), arrivedAt.toLocalDate());
+        Visit visit = ticket
+                .map(issued -> issued.register(patient.getId(), serviceType.id()))
                 .orElseGet(() -> Visit.checkIn(patient.getId(), serviceType.id(), command.code(), arrivedAt));
         try {
             visit = visitRepository.save(visit);
@@ -59,6 +66,9 @@ public class VisitService
             throw new DuplicateCallCodeException(command.code());
         }
 
+        visitMovementRepository.save(ticket.isPresent()
+                ? VisitMovement.of(visit.getId(), MovementType.REGISTERED, LocalDateTime.now())
+                : VisitMovement.of(visit.getId(), MovementType.CHECKED_IN, visit.getArrivedAt()));
         calledPanelPublisher.publish(toCalledPanelList(visit, patient, serviceType));
 
         return toDetails(visit, patient);
@@ -92,7 +102,7 @@ public class VisitService
     public List<CalledPanelList> panel() {
         // A ticket not yet called off the totem has nothing panel-worthy to show.
         return visitRepository.findMostRecent(CALLED_PANEL_SIZE).stream()
-                .filter(visit -> visit.getStatus() != VisitStatus.ISSUED)
+                .filter(visit -> visit.getStatus() != VisitStatus.ISSUED && visit.getStatus() != VisitStatus.FINISHED)
                 .map(this::toCalledPanelList)
                 .toList();
     }
@@ -144,6 +154,7 @@ public class VisitService
 
     private CalledPanelList toCalledPanelList(Visit visit, Patient patient, ServiceType serviceType) {
         String patientName = patient == null ? null : patient.getPatientName();
-        return new CalledPanelList(visit.getCallCode(), serviceType.name(), patientName);
+        return new CalledPanelList(visit.getCallCode(),
+                CallEnvironments.roomOf(environmentRepository, visit, serviceType), patientName);
     }
 }

@@ -15,7 +15,10 @@ final class VisitPersistenceMapper {
                 visit.getCallCode(),
                 visit.getArrivedAt(),
                 visit.getStatus(),
-                visit.getCalledAt());
+                visit.getCalledAt(),
+                visit.getCalledEnvironmentId(),
+                visit.getDestinationType(),
+                visit.getFinishedAt());
     }
 
     static Visit toDomain(VisitJpaEntity entity) {
@@ -26,6 +29,9 @@ final class VisitPersistenceMapper {
                 entity.getCallCode(),
                 entity.getArrivedAt(),
                 entity.getStatus(),
-                entity.getCalledAt());
+                entity.getCalledAt(),
+                entity.getCalledEnvironmentId(),
+                entity.getDestinationType(),
+                entity.getFinishedAt());
     }
 }

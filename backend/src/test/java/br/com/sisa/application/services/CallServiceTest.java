@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,11 @@ import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.TriageRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
+import br.com.sisa.domain.environment.Environment;
+import br.com.sisa.domain.environment.EnvironmentDoesNotAttendServiceTypeException;
+import br.com.sisa.domain.environment.EnvironmentInactiveException;
+import br.com.sisa.domain.environment.EnvironmentNotFoundException;
+import br.com.sisa.domain.environment.EnvironmentType;
 import br.com.sisa.domain.patient.Patient;
 import br.com.sisa.domain.reception.NoCurrentCallException;
 import br.com.sisa.domain.reception.NoPreviousCallException;
@@ -29,6 +35,9 @@ import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitStatus;
 import br.com.sisa.domain.triage.Triage;
 import br.com.sisa.domain.triage.TriageColor;
+import br.com.sisa.testsupport.InMemoryEnvironmentRepository;
+import br.com.sisa.testsupport.InMemoryVisitMovementRepository;
+import br.com.sisa.domain.reception.MovementType;
 
 class CallServiceTest {
 
@@ -194,11 +203,15 @@ class CallServiceTest {
         }
     };
 
+    private final InMemoryEnvironmentRepository inMemoryEnvironmentRepository = new InMemoryEnvironmentRepository();
+
     private final CalledPanelPublisher spyingCalledPanelPublisher = publishedCalledPanelEntries::add;
+
+    private final InMemoryVisitMovementRepository movementRepository = new InMemoryVisitMovementRepository();
 
     private final CallService callService = new CallService(
             inMemoryVisitRepository, inMemoryPatientRepository, inMemoryServiceTypeRepository,
-            inMemoryTriageRepository, spyingCalledPanelPublisher);
+            inMemoryTriageRepository, inMemoryEnvironmentRepository, movementRepository, spyingCalledPanelPublisher);
 
     private Visit registerWaitingVisit(String callCode, String patientName, LocalDateTime arrivedAt) {
         Patient patient = Patient.register(callCode + "-cpf", patientName, 30, "F");
@@ -219,7 +232,7 @@ class CallServiceTest {
         classify(earlierButGreen, TriageColor.GREEN);
         classify(laterButRed, TriageColor.RED);
 
-        CalledPanelList called = callService.callNext("CG");
+        CalledPanelList called = callService.callNext("CG", null);
 
         assertThat(called.code()).isEqualTo("002");
         assertThat(called.patientName()).isEqualTo("Paciente Vermelho");
@@ -231,32 +244,32 @@ class CallServiceTest {
         registerWaitingVisit("003", "Primeiro", LocalDateTime.now().minusMinutes(5));
         registerWaitingVisit("004", "Segundo", LocalDateTime.now().minusMinutes(1));
 
-        CalledPanelList called = callService.callNext("CG");
+        CalledPanelList called = callService.callNext("CG", null);
 
         assertThat(called.code()).isEqualTo("003");
     }
 
     @Test
     void shouldThrowWhenNoVisitIsWaiting() {
-        assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG"));
+        assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG", null));
     }
 
     @Test
     void shouldIgnoreAnIssuedTicketThatHasNotBeenRegisteredYet() {
         visits.add(Visit.issueTicket(clinicoGeral.id(), "009", LocalDateTime.now().minusMinutes(10)));
 
-        assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG"));
+        assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG", null));
     }
 
     @Test
     void shouldThrowForUnknownServiceTypeCode() {
-        assertThrows(ServiceTypeNotFoundException.class, () -> callService.callNext("UNKNOWN"));
+        assertThrows(ServiceTypeNotFoundException.class, () -> callService.callNext("UNKNOWN", null));
     }
 
     @Test
     void shouldRecallTheCurrentVisitWithoutAdvancingTheQueue() {
         registerWaitingVisit("005", "Paciente Atual", LocalDateTime.now());
-        callService.callNext("CG");
+        callService.callNext("CG", null);
 
         CalledPanelList recalled = callService.callCurrent("CG");
 
@@ -273,8 +286,8 @@ class CallServiceTest {
     void shouldCallThePreviousVisit() {
         registerWaitingVisit("006", "Antes", LocalDateTime.now().minusMinutes(5));
         registerWaitingVisit("007", "Atual", LocalDateTime.now());
-        callService.callNext("CG");
-        callService.callNext("CG");
+        callService.callNext("CG", null);
+        callService.callNext("CG", null);
 
         CalledPanelList previous = callService.callPrevious("CG");
 
@@ -284,8 +297,105 @@ class CallServiceTest {
     @Test
     void shouldThrowWhenThereIsNoPreviousCall() {
         registerWaitingVisit("008", "Único", LocalDateTime.now());
-        callService.callNext("CG");
+        callService.callNext("CG", null);
 
         assertThrows(NoPreviousCallException.class, () -> callService.callPrevious("CG"));
+    }
+
+    private Environment saveEnvironment(boolean active, Set<UUID> serviceTypeIds) {
+        return inMemoryEnvironmentRepository.save(
+                new Environment(UUID.randomUUID(), "Consultório 3", EnvironmentType.CONSULTATION_ROOM, active,
+                        serviceTypeIds));
+    }
+
+    @Test
+    void shouldShowTheEnvironmentTheVisitWasCalledTo() {
+        Environment room = saveEnvironment(true, Set.of());
+        Visit visit = registerWaitingVisit("010", "Paciente", LocalDateTime.now());
+
+        CalledPanelList called = callService.callNext("CG", room.id());
+
+        assertThat(called.room()).isEqualTo("Consultório 3");
+        assertThat(inMemoryVisitRepository.findById(visit.getId()).orElseThrow().getCalledEnvironmentId())
+                .isEqualTo(room.id());
+    }
+
+    @Test
+    void shouldKeepShowingTheOriginalEnvironmentWhenRecalling() {
+        Environment room = saveEnvironment(true, Set.of(clinicoGeral.id()));
+        registerWaitingVisit("011", "Paciente", LocalDateTime.now());
+        callService.callNext("CG", room.id());
+
+        CalledPanelList recalled = callService.callCurrent("CG");
+
+        assertThat(recalled.room()).isEqualTo("Consultório 3");
+    }
+
+    @Test
+    void shouldFallBackToTheServiceTypeNameWithoutAnEnvironment() {
+        registerWaitingVisit("012", "Paciente", LocalDateTime.now());
+
+        assertThat(callService.callNext("CG", null).room()).isEqualTo("Clínico Geral");
+    }
+
+    @Test
+    void shouldRefuseAnInactiveEnvironmentWithoutConsumingTheQueue() {
+        Environment room = saveEnvironment(false, Set.of());
+        Visit visit = registerWaitingVisit("013", "Paciente", LocalDateTime.now());
+
+        assertThrows(EnvironmentInactiveException.class, () -> callService.callNext("CG", room.id()));
+        assertThat(inMemoryVisitRepository.findById(visit.getId()).orElseThrow().getStatus())
+                .isEqualTo(VisitStatus.WAITING);
+    }
+
+    @Test
+    void shouldRefuseAnEnvironmentThatDoesNotAttendTheServiceType() {
+        Environment room = saveEnvironment(true, Set.of(UUID.randomUUID()));
+        registerWaitingVisit("014", "Paciente", LocalDateTime.now());
+
+        assertThrows(EnvironmentDoesNotAttendServiceTypeException.class,
+                () -> callService.callNext("CG", room.id()));
+    }
+
+    @Test
+    void shouldRefuseAnUnknownEnvironment() {
+        registerWaitingVisit("015", "Paciente", LocalDateTime.now());
+
+        assertThrows(EnvironmentNotFoundException.class, () -> callService.callNext("CG", UUID.randomUUID()));
+    }
+
+    @Test
+    void shouldOnlyCallFromTheQueueOfTheEnvironmentsKind() {
+        Environment collectionRoom = inMemoryEnvironmentRepository.save(new Environment(UUID.randomUUID(),
+                "Coleta 1", EnvironmentType.COLLECTION_ROOM, true, Set.of()));
+        Environment doctorRoom = saveEnvironment(true, Set.of());
+        Visit visit = registerWaitingVisit("016", "Paciente", LocalDateTime.now());
+        inMemoryVisitRepository.save(visit.forwardTo(EnvironmentType.CONSULTATION_ROOM));
+
+        assertThrows(NoWaitingVisitException.class, () -> callService.callNext("CG", collectionRoom.id()));
+        assertThat(callService.callNext("CG", doctorRoom.id()).code()).isEqualTo("016");
+    }
+
+    @Test
+    void shouldRecordWhereTheVisitWasCalled() {
+        Environment room = saveEnvironment(true, Set.of());
+        Visit visit = registerWaitingVisit("017", "Paciente", LocalDateTime.now());
+
+        callService.callNext("CG", room.id());
+
+        assertThat(movementRepository.findByVisitId(visit.getId())).singleElement().satisfies(movement -> {
+            assertThat(movement.type()).isEqualTo(MovementType.CALLED);
+            assertThat(movement.environmentId()).isEqualTo(room.id());
+        });
+    }
+
+    @Test
+    void shouldNotRecordARecallAsANewStep() {
+        Visit visit = registerWaitingVisit("018", "Paciente", LocalDateTime.now());
+        callService.callNext("CG", null);
+
+        callService.callCurrent("CG");
+
+        assertThat(movementRepository.findByVisitId(visit.getId())).hasSize(1);
     }
 }

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,8 @@ import br.com.sisa.application.ports.out.CalledPanelPublisher;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.reception.CalledPanelList;
+import br.com.sisa.domain.environment.Environment;
+import br.com.sisa.domain.environment.EnvironmentType;
 import br.com.sisa.domain.reception.NoCurrentCallException;
 import br.com.sisa.domain.reception.NoIssuedTicketException;
 import br.com.sisa.domain.reception.NoPreviousCallException;
@@ -24,6 +27,10 @@ import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitStatus;
+import br.com.sisa.testsupport.InMemoryEnvironmentRepository;
+import br.com.sisa.testsupport.InMemoryVisitMovementRepository;
+import br.com.sisa.domain.reception.MovementType;
+import br.com.sisa.domain.reception.VisitMovement;
 
 class CallEntrantServiceTest {
 
@@ -140,10 +147,15 @@ class CallEntrantServiceTest {
         }
     };
 
+    private final InMemoryEnvironmentRepository inMemoryEnvironmentRepository = new InMemoryEnvironmentRepository();
+
     private final CalledPanelPublisher spyingCalledPanelPublisher = publishedCalledPanelEntries::add;
 
+    private final InMemoryVisitMovementRepository movementRepository = new InMemoryVisitMovementRepository();
+
     private final CallEntrantService callEntrantService =
-            new CallEntrantService(inMemoryVisitRepository, inMemoryServiceTypeRepository, spyingCalledPanelPublisher);
+            new CallEntrantService(inMemoryVisitRepository, inMemoryServiceTypeRepository,
+                    inMemoryEnvironmentRepository, movementRepository, spyingCalledPanelPublisher);
 
     private Visit issueTicket(String callCode, LocalDateTime arrivedAt) {
         Visit ticket = Visit.issueTicket(clinicoGeral.id(), callCode, arrivedAt);
@@ -156,7 +168,7 @@ class CallEntrantServiceTest {
         issueTicket("001", LocalDateTime.now().minusMinutes(1));
         issueTicket("002", LocalDateTime.now().minusMinutes(5));
 
-        CalledPanelList called = callEntrantService.callNextEntrant("CG");
+        CalledPanelList called = callEntrantService.callNextEntrant("CG", null);
 
         assertThat(called.code()).isEqualTo("002");
         assertThat(called.patientName()).isNull();
@@ -165,7 +177,7 @@ class CallEntrantServiceTest {
 
     @Test
     void shouldThrowWhenNoTicketIsIssued() {
-        assertThrows(NoIssuedTicketException.class, () -> callEntrantService.callNextEntrant("CG"));
+        assertThrows(NoIssuedTicketException.class, () -> callEntrantService.callNextEntrant("CG", null));
     }
 
     @Test
@@ -173,18 +185,18 @@ class CallEntrantServiceTest {
         Visit registered = Visit.checkIn(UUID.randomUUID(), clinicoGeral.id(), "003", LocalDateTime.now());
         visits.add(registered);
 
-        assertThrows(NoIssuedTicketException.class, () -> callEntrantService.callNextEntrant("CG"));
+        assertThrows(NoIssuedTicketException.class, () -> callEntrantService.callNextEntrant("CG", null));
     }
 
     @Test
     void shouldThrowForUnknownServiceTypeCode() {
-        assertThrows(ServiceTypeNotFoundException.class, () -> callEntrantService.callNextEntrant("UNKNOWN"));
+        assertThrows(ServiceTypeNotFoundException.class, () -> callEntrantService.callNextEntrant("UNKNOWN", null));
     }
 
     @Test
     void shouldRecallTheCurrentEntrantWithoutAdvancingTheQueue() {
         issueTicket("004", LocalDateTime.now());
-        callEntrantService.callNextEntrant("CG");
+        callEntrantService.callNextEntrant("CG", null);
 
         CalledPanelList recalled = callEntrantService.callCurrentEntrant("CG");
 
@@ -201,8 +213,8 @@ class CallEntrantServiceTest {
     void shouldCallThePreviousEntrant() {
         issueTicket("005", LocalDateTime.now().minusMinutes(5));
         issueTicket("006", LocalDateTime.now());
-        callEntrantService.callNextEntrant("CG");
-        callEntrantService.callNextEntrant("CG");
+        callEntrantService.callNextEntrant("CG", null);
+        callEntrantService.callNextEntrant("CG", null);
 
         CalledPanelList previous = callEntrantService.callPreviousEntrant("CG");
 
@@ -212,8 +224,30 @@ class CallEntrantServiceTest {
     @Test
     void shouldThrowWhenThereIsNoPreviousCall() {
         issueTicket("007", LocalDateTime.now());
-        callEntrantService.callNextEntrant("CG");
+        callEntrantService.callNextEntrant("CG", null);
 
         assertThrows(NoPreviousCallException.class, () -> callEntrantService.callPreviousEntrant("CG"));
+    }
+
+    @Test
+    void shouldCallTheTicketToTheChosenEnvironment() {
+        Environment counter = inMemoryEnvironmentRepository.save(
+                new Environment(UUID.randomUUID(), "Balcão 2", EnvironmentType.RECEPTION, true, Set.of()));
+        issueTicket("020", LocalDateTime.now());
+
+        CalledPanelList called = callEntrantService.callNextEntrant("CG", counter.id());
+
+        assertThat(called.room()).isEqualTo("Balcão 2");
+        assertThat(callEntrantService.callCurrentEntrant("CG").room()).isEqualTo("Balcão 2");
+    }
+
+    @Test
+    void shouldRecordTheCallOfATicket() {
+        Visit ticket = issueTicket("021", LocalDateTime.now());
+
+        callEntrantService.callNextEntrant("CG", null);
+
+        assertThat(movementRepository.findByVisitId(ticket.getId()))
+                .extracting(VisitMovement::type).containsExactly(MovementType.CALLED);
     }
 }

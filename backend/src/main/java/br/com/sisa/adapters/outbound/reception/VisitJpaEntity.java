@@ -3,6 +3,7 @@ package br.com.sisa.adapters.outbound.reception;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import br.com.sisa.domain.environment.EnvironmentType;
 import br.com.sisa.domain.reception.VisitStatus;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -32,4 +33,10 @@ class VisitJpaEntity {
     private VisitStatus status;
 
     private LocalDateTime calledAt;
+    private UUID calledEnvironmentId;
+
+    @Enumerated(EnumType.STRING)
+    private EnvironmentType destinationType;
+
+    private LocalDateTime finishedAt;
 }

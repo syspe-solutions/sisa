@@ -23,6 +23,9 @@ import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.TicketLimitReachedException;
 import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitStatus;
+import br.com.sisa.testsupport.InMemoryVisitMovementRepository;
+import br.com.sisa.domain.reception.MovementType;
+import br.com.sisa.domain.reception.VisitMovement;
 
 class TicketServiceTest {
 
@@ -119,7 +122,10 @@ class TicketServiceTest {
         }
     };
 
-    private final TicketService ticketService = new TicketService(visitRepository, serviceTypeRepository);
+    private final InMemoryVisitMovementRepository movementRepository = new InMemoryVisitMovementRepository();
+
+    private final TicketService ticketService =
+            new TicketService(visitRepository, serviceTypeRepository, movementRepository);
 
     @Test
     void shouldIssueTicketsWithSequentialThreeDigitCodes() {
@@ -172,5 +178,13 @@ class TicketServiceTest {
     void shouldRejectUnknownServiceType() {
         assertThrows(ServiceTypeNotFoundException.class,
                 () -> ticketService.issue(new IssueTicketCommand("XYZ")));
+    }
+
+    @Test
+    void shouldRecordTheTicketAsTheFirstStepOfTheJourney() {
+        Visit ticket = ticketService.issue(new IssueTicketCommand("CG")).visit();
+
+        assertThat(movementRepository.findByVisitId(ticket.getId()))
+                .extracting(VisitMovement::type).containsExactly(MovementType.TICKET_ISSUED);
     }
 }

@@ -1,8 +1,11 @@
 package br.com.sisa.adapters.inbound.controller.v1;
 
+import java.util.UUID;
+
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.sisa.adapters.inbound.dto.v1.CalledResponse;
@@ -24,8 +27,9 @@ public class EntrantCallerController {
     }
 
     @PostMapping("/{serviceTypeCode}/next")
-    public CalledResponse callNext(@PathVariable String serviceTypeCode) {
-        return ReceptionWebMapper.toResponse(callEntrantUseCase.callNextEntrant(serviceTypeCode));
+    public CalledResponse callNext(@PathVariable String serviceTypeCode,
+            @RequestParam(required = false) UUID environmentId) {
+        return ReceptionWebMapper.toResponse(callEntrantUseCase.callNextEntrant(serviceTypeCode, environmentId));
     }
 
     @PostMapping("/{serviceTypeCode}/previous")

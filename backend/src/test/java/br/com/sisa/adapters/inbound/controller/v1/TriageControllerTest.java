@@ -88,4 +88,32 @@ class TriageControllerTest {
         mockMvc.perform(get("/api/v1/triages/" + id).with(signedInAs(accountRepository, "enfermagem")))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void shouldFindTheTriageOfAVisitForADoctor() throws Exception {
+        UUID visitId = UUID.randomUUID();
+        Triage triage = Triage.classify(visitId, "Dor", TriageColor.RED, "Dor Torácica", "Enf. Ana", "123456");
+        given(findTriageUseCase.findByVisitId(visitId)).willReturn(triage);
+
+        mockMvc.perform(get("/api/v1/triages/by-visit/" + visitId).with(signedInAs(accountRepository, "medicina")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.riskColor").value("RED"))
+                .andExpect(jsonPath("$.chiefComplaint").value("Dor"));
+    }
+
+    @Test
+    void shouldReturn404WhenTheVisitWasNotTriaged() throws Exception {
+        UUID visitId = UUID.randomUUID();
+        given(findTriageUseCase.findByVisitId(visitId)).willThrow(TriageNotFoundException.forVisit(visitId));
+
+        mockMvc.perform(get("/api/v1/triages/by-visit/" + visitId).with(signedInAs(accountRepository, "medicina")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldKeepTriagesAwayFromReception() throws Exception {
+        mockMvc.perform(get("/api/v1/triages/by-visit/" + UUID.randomUUID())
+                        .with(signedInAs(accountRepository, "recepcao")))
+                .andExpect(status().isForbidden());
+    }
 }

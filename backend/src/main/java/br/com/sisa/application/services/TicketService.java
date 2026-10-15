@@ -7,15 +7,18 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
+import br.com.sisa.application.ports.out.VisitMovementRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
 import br.com.sisa.application.usecases.reception.IssueTicketUseCase;
 import br.com.sisa.application.usecases.reception.TicketDetails;
 import br.com.sisa.application.usecases.reception.commands.IssueTicketCommand;
 import br.com.sisa.domain.reception.DuplicateCallCodeException;
+import br.com.sisa.domain.reception.MovementType;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.TicketLimitReachedException;
 import br.com.sisa.domain.reception.Visit;
+import br.com.sisa.domain.reception.VisitMovement;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -29,6 +32,7 @@ public class TicketService implements IssueTicketUseCase {
 
     private final VisitRepository visitRepository;
     private final ServiceTypeRepository serviceTypeRepository;
+    private final VisitMovementRepository visitMovementRepository;
 
     @Override
     public TicketDetails issue(IssueTicketCommand command) {
@@ -40,6 +44,8 @@ public class TicketService implements IssueTicketUseCase {
             String code = nextCode(issuedAt.toLocalDate());
             try {
                 Visit ticket = visitRepository.save(Visit.issueTicket(serviceType.id(), code, issuedAt));
+                visitMovementRepository.save(
+                        VisitMovement.of(ticket.getId(), MovementType.TICKET_ISSUED, ticket.getArrivedAt()));
                 return new TicketDetails(ticket, serviceType);
             } catch (DataIntegrityViolationException duplicateCallCode) {
                 if (attempt == MAX_ATTEMPTS) {

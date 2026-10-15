@@ -74,7 +74,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, API + "/auth/login", API + "/auth/logout")
                         .permitAll()
                         // Public kiosk and waiting-room screens: the totem and the TV call panel.
-                        .requestMatchers(HttpMethod.GET, API + "/service-types/**", API + "/calleds/panel")
+                        .requestMatchers(HttpMethod.GET, API + "/service-types/**", API + "/calleds/panel",
+                                API + "/clinic")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, API + "/tickets")
                         .permitAll()
@@ -87,10 +88,13 @@ public class SecurityConfig {
                         .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.NURSING_AUTHORITY, Role.MEDICINE_AUTHORITY)
                         .requestMatchers(API + "/triages/**")
                         .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.NURSING_AUTHORITY)
-                        .requestMatchers(API + "/calleds/**")
+                        .requestMatchers(API + "/calleds/**", API + "/visits/**")
                         .hasAnyAuthority(STAFF)
-                        // Management.
-                        .requestMatchers(API + "/users/**", API + "/roles/**", API + "/service-types/**")
+                        // Management. Staff read the environments to pick where they call from.
+                        .requestMatchers(HttpMethod.GET, API + "/environments/**")
+                        .hasAnyAuthority(STAFF)
+                        .requestMatchers(API + "/users/**", API + "/roles/**", API + "/service-types/**",
+                                API + "/environments/**", API + "/clinic")
                         .hasAuthority(Role.ADMIN_AUTHORITY)
                         .requestMatchers(API + "/patients/**")
                         .hasAnyAuthority(STAFF)

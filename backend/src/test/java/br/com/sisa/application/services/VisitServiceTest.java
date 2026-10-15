@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import br.com.sisa.application.ports.out.CalledPanelPublisher;
+import br.com.sisa.testsupport.InMemoryEnvironmentRepository;
 import br.com.sisa.application.ports.out.PatientRepository;
 import br.com.sisa.application.ports.out.ServiceTypeRepository;
 import br.com.sisa.application.ports.out.VisitRepository;
@@ -26,6 +27,9 @@ import br.com.sisa.domain.reception.ServiceTypeNotFoundException;
 import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.domain.reception.VisitNotFoundException;
 import br.com.sisa.domain.reception.VisitStatus;
+import br.com.sisa.testsupport.InMemoryVisitMovementRepository;
+import br.com.sisa.domain.reception.MovementType;
+import br.com.sisa.domain.reception.VisitMovement;
 
 class VisitServiceTest {
 
@@ -186,9 +190,11 @@ class VisitServiceTest {
 
     private final CalledPanelPublisher spyingCalledPanelPublisher = publishedCalledPanelEntries::add;
 
+    private final InMemoryVisitMovementRepository movementRepository = new InMemoryVisitMovementRepository();
+
     private final VisitService visitService = new VisitService(
             inMemoryVisitRepository, inMemoryPatientRepository, inMemoryServiceTypeRepository,
-            spyingCalledPanelPublisher);
+            new InMemoryEnvironmentRepository(), movementRepository, spyingCalledPanelPublisher);
 
     @Test
     void shouldRegisterNewPatientAndUseGivenTicketCode() {
@@ -309,7 +315,7 @@ class VisitServiceTest {
     @Test
     void shouldShowATicketCalledToTheCounterOnThePanelWithNoNameYet() {
         Visit ticket = Visit.issueTicket(clinicoGeral.id(), "013", java.time.LocalDateTime.now());
-        inMemoryVisitRepository.save(ticket.call(java.time.LocalDateTime.now()));
+        inMemoryVisitRepository.save(ticket.call(java.time.LocalDateTime.now(), null));
 
         assertThat(visitService.panel()).singleElement()
                 .satisfies(entry -> {
@@ -321,7 +327,7 @@ class VisitServiceTest {
     @Test
     void shouldCompleteATicketThatWasAlreadyCalledToTheCounterBeforeRegistration() {
         Visit ticket = Visit.issueTicket(clinicoGeral.id(), "014", java.time.LocalDateTime.now().minusMinutes(5));
-        inMemoryVisitRepository.save(ticket.call(java.time.LocalDateTime.now()));
+        inMemoryVisitRepository.save(ticket.call(java.time.LocalDateTime.now(), null));
 
         VisitDetails details = visitService.create(
                 new CheckInVisitCommand("014", "999.999.999-99", "Gilda Nunes", 45, "F", "CG"));
@@ -330,5 +336,20 @@ class VisitServiceTest {
         assertThat(details.visit().getId()).isEqualTo(ticket.getId());
         assertThat(details.visit().getStatus()).isEqualTo(VisitStatus.WAITING);
         assertThat(details.patientName()).isEqualTo("Gilda Nunes");
+    }
+
+    @Test
+    void shouldRecordACheckInAndTheRegistrationOfATicketDifferently() {
+        VisitDetails direct = visitService.create(
+                new CheckInVisitCommand("001", "111.111.111-11", "Maria Silva", 34, "F", "CG"));
+        Visit ticket = Visit.issueTicket(clinicoGeral.id(), "002", java.time.LocalDateTime.now());
+        inMemoryVisitRepository.save(ticket);
+        VisitDetails registered = visitService.create(
+                new CheckInVisitCommand("002", "222.222.222-22", "João Souza", 40, "M", "CG"));
+
+        assertThat(movementRepository.findByVisitId(direct.visit().getId()))
+                .extracting(VisitMovement::type).containsExactly(MovementType.CHECKED_IN);
+        assertThat(movementRepository.findByVisitId(registered.visit().getId()))
+                .extracting(VisitMovement::type).containsExactly(MovementType.REGISTERED);
     }
 }

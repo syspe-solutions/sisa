@@ -1,12 +1,14 @@
 package br.com.sisa.adapters.inbound.controller.v1;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -31,8 +33,9 @@ public class CallerController {
     }
 
     @PostMapping("/{serviceTypeCode}/next")
-    public CalledResponse callNext(@PathVariable String serviceTypeCode) {
-        return ReceptionWebMapper.toResponse(callUseCase.callNext(serviceTypeCode));
+    public CalledResponse callNext(@PathVariable String serviceTypeCode,
+            @RequestParam(required = false) UUID environmentId) {
+        return ReceptionWebMapper.toResponse(callUseCase.callNext(serviceTypeCode, environmentId));
     }
 
     @PostMapping("/{serviceTypeCode}/previous")

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,6 +28,12 @@ import br.com.sisa.application.ports.out.AccountRepository;
 import br.com.sisa.application.usecases.account.ListRolesUseCase;
 import br.com.sisa.application.usecases.account.UserManagementUseCase;
 import br.com.sisa.application.usecases.patient.PatientManagementUseCase;
+import br.com.sisa.application.usecases.clinic.ClinicManagementUseCase;
+import br.com.sisa.application.usecases.environment.EnvironmentManagementUseCase;
+import br.com.sisa.application.usecases.environment.EnvironmentQueueUseCase;
+import br.com.sisa.application.usecases.reception.VisitDetails;
+import br.com.sisa.application.usecases.reception.VisitFlowUseCase;
+import br.com.sisa.application.usecases.reception.VisitJourneyUseCase;
 import br.com.sisa.application.usecases.reception.ListServiceTypesUseCase;
 import br.com.sisa.application.usecases.reception.ServiceTypeManagementUseCase;
 import br.com.sisa.domain.account.DuplicateUserException;
@@ -34,16 +41,19 @@ import br.com.sisa.domain.account.Role;
 import br.com.sisa.domain.account.SelfLockoutException;
 import br.com.sisa.domain.account.UserAccount;
 import br.com.sisa.domain.account.WeakPasswordException;
+import br.com.sisa.domain.clinic.Clinic;
 import br.com.sisa.domain.patient.DuplicatePatientCpfException;
 import br.com.sisa.domain.patient.InvalidCpfException;
 import br.com.sisa.domain.patient.Patient;
 import br.com.sisa.domain.patient.PatientNotFoundException;
 import br.com.sisa.domain.reception.ServiceType;
 import br.com.sisa.domain.reception.ServiceTypeInUseException;
+import br.com.sisa.domain.reception.Visit;
 import br.com.sisa.infrastructure.security.SecurityConfig;
 
 /** Access rules and HTTP mapping of the management endpoints (patients, users, roles, service types). */
-@WebMvcTest({PatientController.class, UserController.class, RoleController.class, ServiceTypeController.class})
+@WebMvcTest({PatientController.class, UserController.class, RoleController.class, ServiceTypeController.class,
+        EnvironmentController.class, ClinicController.class, VisitFlowController.class})
 @Import(SecurityConfig.class)
 class ManagementSecurityTest {
 
@@ -65,6 +75,21 @@ class ManagementSecurityTest {
 
     @MockitoBean
     private ServiceTypeManagementUseCase serviceTypeManagementUseCase;
+
+    @MockitoBean
+    private EnvironmentManagementUseCase environmentManagementUseCase;
+
+    @MockitoBean
+    private EnvironmentQueueUseCase environmentQueueUseCase;
+
+    @MockitoBean
+    private ClinicManagementUseCase clinicManagementUseCase;
+
+    @MockitoBean
+    private VisitFlowUseCase visitFlowUseCase;
+
+    @MockitoBean
+    private VisitJourneyUseCase visitJourneyUseCase;
 
     @Autowired
     private MockMvc mockMvc;
@@ -123,6 +148,80 @@ class ManagementSecurityTest {
                     .andExpect(status().isOk());
         }
         mockMvc.perform(get("/api/v1/patients").with(signedInAs(accountRepository))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldLetStaffReadEnvironmentsButOnlyAdminsChangeThem() throws Exception {
+        given(environmentManagementUseCase.list()).willReturn(List.of());
+        String json = "{\"name\":\"Sala 1\",\"type\":\"COLLECTION_ROOM\"}";
+
+        mockMvc.perform(get("/api/v1/environments")).andExpect(status().isUnauthorized());
+        for (String authority : List.of("recepcao", "enfermagem", "medicina", "admin")) {
+            mockMvc.perform(get("/api/v1/environments").with(signedInAs(accountRepository, authority)))
+                    .andExpect(status().isOk());
+        }
+        mockMvc.perform(get("/api/v1/environments").with(signedInAs(accountRepository)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/environments").with(csrf()).with(signedInAs(accountRepository, "medicina"))
+                        .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/v1/environments/" + UUID.randomUUID()).with(csrf())
+                        .with(signedInAs(accountRepository, "recepcao")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldLetStaffReadAnEnvironmentQueue() throws Exception {
+        UUID environmentId = UUID.randomUUID();
+        given(environmentQueueUseCase.queue(environmentId)).willReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/environments/" + environmentId + "/queue"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/environments/" + environmentId + "/queue")
+                        .with(signedInAs(accountRepository, "medicina")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void shouldKeepTheClinicNamePublicButReserveChangesForAdmins() throws Exception {
+        given(clinicManagementUseCase.get()).willReturn(new Clinic(UUID.randomUUID(), "Clínica Vida", null, null));
+        String json = "{\"name\":\"Clínica Nova\"}";
+
+        mockMvc.perform(get("/api/v1/clinic")).andExpect(status().isOk());
+        mockMvc.perform(put("/api/v1/clinic").with(csrf()).with(signedInAs(accountRepository, "recepcao"))
+                        .contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldLetStaffMoveVisitsButNotPeopleWithoutARole() throws Exception {
+        UUID visitId = UUID.randomUUID();
+        Visit called = Visit.checkIn(UUID.randomUUID(), UUID.randomUUID(), "001", LocalDateTime.now())
+                .call(LocalDateTime.now(), null);
+        given(visitFlowUseCase.forward(any(), any())).willReturn(new VisitDetails(called, "Maria", 30, "F"));
+
+        mockMvc.perform(post("/api/v1/visits/" + visitId + "/forward").with(csrf())
+                        .with(signedInAs(accountRepository, "enfermagem"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"destination\":\"COLLECTION_ROOM\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/visits/" + visitId + "/forward").with(csrf())
+                        .with(signedInAs(accountRepository))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"destination\":\"COLLECTION_ROOM\"}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/visits/" + visitId + "/finish").with(csrf()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldLetStaffReadAVisitJourney() throws Exception {
+        UUID visitId = UUID.randomUUID();
+        given(visitJourneyUseCase.journey(visitId)).willReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/visits/" + visitId + "/journey")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/visits/" + visitId + "/journey").with(signedInAs(accountRepository, "medicina")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/visits/" + visitId + "/journey").with(signedInAs(accountRepository)))
+                .andExpect(status().isForbidden());
     }
 
     // ---- patients ----------------------------------------------------------------------------

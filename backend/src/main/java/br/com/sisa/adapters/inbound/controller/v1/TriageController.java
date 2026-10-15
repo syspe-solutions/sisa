@@ -44,6 +44,11 @@ public class TriageController {
         return TriageWebMapper.toResponse(findTriageUseCase.findById(id));
     }
 
+    @GetMapping("/by-visit/{visitId}")
+    public TriageResponse findByVisitId(@PathVariable UUID visitId) {
+        return TriageWebMapper.toResponse(findTriageUseCase.findByVisitId(visitId));
+    }
+
     @GetMapping
     public List<TriageResponse> list() {
         return listTriagesUseCase.list().stream()

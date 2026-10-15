@@ -153,7 +153,7 @@ class OperationalAccessTest {
 
     @Test
     void shouldLetStaffCallPatientsButNotPeopleWithoutARole() throws Exception {
-        given(callUseCase.callNext(anyString())).willReturn(new CalledPanelList("001", "Clínico Geral", "Maria"));
+        given(callUseCase.callNext(anyString(), any())).willReturn(new CalledPanelList("001", "Clínico Geral", "Maria"));
 
         mockMvc.perform(post("/api/v1/calleds/CG/next").with(csrf()).with(signedInAs(accountRepository, "enfermagem")))
                 .andExpect(status().isOk());
