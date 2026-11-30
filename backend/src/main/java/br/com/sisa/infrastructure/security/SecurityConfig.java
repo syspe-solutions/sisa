@@ -90,6 +90,10 @@ public class SecurityConfig {
                         .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.NURSING_AUTHORITY)
                         .requestMatchers(API + "/calleds/**", API + "/visits/**")
                         .hasAnyAuthority(STAFF)
+                        // Medical documents: only doctors and admins issue or reprint them.
+                        .requestMatchers(API + "/prescriptions/**", API + "/medical-certificates/**",
+                                API + "/attendance-declarations/**")
+                        .hasAnyAuthority(Role.ADMIN_AUTHORITY, Role.MEDICINE_AUTHORITY)
                         // Management. Staff read the environments to pick where they call from.
                         .requestMatchers(HttpMethod.GET, API + "/environments/**")
                         .hasAnyAuthority(STAFF)
