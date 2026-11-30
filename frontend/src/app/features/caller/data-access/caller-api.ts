@@ -24,8 +24,6 @@ export class CallerApi {
         subscriber.next({ type: 'called', item: JSON.parse(event.data) as CalledPanelItem });
       });
 
-      // EventSource retries transient drops on its own; only a closed
-      // connection (server gave up, e.g. after a non-2xx response) is fatal.
       eventSource.onerror = () => {
         if (eventSource.readyState === EventSource.CLOSED) {
           subscriber.error(new Error('Called panel stream connection lost'));
