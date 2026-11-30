@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<title>Receita</title>
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 13px; color: #222222; margin: 40px; }
+    h2 { font-size: 15px; border-bottom: 1px solid #333333; padding-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px; border-bottom: 1px solid #cccccc; font-size: 12px; }
+    .patient-info p { margin: 2px 0; }
+    .instructions { margin-top: 16px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+
+<div th:replace="~{letterhead :: header}"></div>
+
+<h2>Receita Médica</h2>
+
+<div class="patient-info">
+    <p><strong>Paciente:</strong> <span th:text="${patient.patientName}">Nome do paciente</span></p>
+    <p><strong>CPF:</strong> <span th:text="${patient.cpf}">000.000.000-00</span></p>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Medicamento</th>
+            <th>Posologia</th>
+            <th>Instruções</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="medication : ${prescription.medications}">
+            <td th:text="${medication.name}">Medicamento</td>
+            <td th:text="${medication.dosage}">Posologia</td>
+            <td th:text="${medication.instructions}">Instruções</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="instructions" th:if="${prescription.instructions != null}">
+    <p><strong>Orientações gerais:</strong></p>
+    <p th:text="${prescription.instructions}">Orientações gerais</p>
+</div>
+
+<div th:replace="~{letterhead :: footer(${prescription.issuedByName}, ${prescription.issuedByLicenseNumber}, ${prescription.issuedAt})}"></div>
+
+</body>
+</html>
