@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<title>Atestado</title>
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 13px; color: #222222; margin: 40px; }
+    h2 { font-size: 15px; border-bottom: 1px solid #333333; padding-bottom: 4px; }
+    .statement { margin-top: 24px; line-height: 1.6; text-align: justify; }
+</style>
+</head>
+<body>
+
+<div th:replace="~{letterhead :: header}"></div>
+
+<h2>Atestado Médico</h2>
+
+<div class="statement">
+    <p>
+        Atesto, para os devidos fins, que o(a) paciente
+        <strong th:text="${patient.patientName}">Nome do paciente</strong>,
+        CPF <span th:text="${patient.cpf}">000.000.000-00</span>,
+        necessita de afastamento de suas atividades por
+        <strong th:text="${medicalCertificate.restDays}">0</strong> dia(s),
+        a partir de
+        <strong th:text="${#temporals.format(medicalCertificate.restStartDate, 'dd/MM/yyyy')}">01/01/2026</strong>,
+        devido a: <span th:text="${medicalCertificate.reason}">motivo</span>.
+    </p>
+    <p th:if="${medicalCertificate.cidCode != null}">
+        CID: <span th:text="${medicalCertificate.cidCode}">A00</span>
+    </p>
+</div>
+
+<div th:replace="~{letterhead :: footer(${medicalCertificate.issuedByName}, ${medicalCertificate.issuedByLicenseNumber}, ${medicalCertificate.issuedAt})}"></div>
+
+</body>
+</html>
