@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<title>Declaração de Comparecimento</title>
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; font-size: 13px; color: #222222; margin: 40px; }
+    h2 { font-size: 15px; border-bottom: 1px solid #333333; padding-bottom: 4px; }
+    .statement { margin-top: 24px; line-height: 1.6; text-align: justify; }
+</style>
+</head>
+<body>
+
+<div th:replace="~{letterhead :: header}"></div>
+
+<h2>Declaração de Comparecimento</h2>
+
+<div class="statement">
+    <p>
+        Declaro, para os devidos fins, que o(a) paciente
+        <strong th:text="${patient.patientName}">Nome do paciente</strong>,
+        CPF <span th:text="${patient.cpf}">000.000.000-00</span>,
+        compareceu a esta unidade de saúde no dia
+        <strong th:text="${#temporals.format(attendanceDeclaration.attendanceDate, 'dd/MM/yyyy')}">01/01/2026</strong>,
+        no período das
+        <strong th:text="${#temporals.format(attendanceDeclaration.attendanceStartTime, 'HH:mm')}">00:00</strong>
+        <span th:if="${attendanceDeclaration.attendanceEndTime != null}">
+            às <strong th:text="${#temporals.format(attendanceDeclaration.attendanceEndTime, 'HH:mm')}">00:00</strong>
+        </span>
+        horas<span th:if="${attendanceDeclaration.purpose != null}">, para fins de
+        <span th:text="${attendanceDeclaration.purpose}">finalidade</span></span>.
+    </p>
+</div>
+
+<div th:replace="~{letterhead :: footer(${attendanceDeclaration.issuedByName}, ${attendanceDeclaration.issuedByLicenseNumber}, ${attendanceDeclaration.issuedAt})}"></div>
+
+</body>
+</html>
